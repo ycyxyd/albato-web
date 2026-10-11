@@ -39,8 +39,11 @@ h1, h2, h3 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 }
 .al-header .wp-block-navigation a { color: var(--al-muted); text-decoration: none; }
 .al-header .wp-block-navigation a:hover { color: var(--al-text); }
-.al-logo { display: inline-flex; align-items: center; gap: 12px; color: var(--al-text); text-decoration: none; font-family: var(--wp--preset--font-family--display); font-weight: 700; font-size: 20px; }
-.al-logo span { color: var(--al-muted); font-weight: 500; }
+.al-logo { display: inline-flex; align-items: center; gap: 10px; color: var(--al-text); text-decoration: none; line-height: 1; }
+.al-logo:hover { color: var(--al-text); }
+.al-logo__mark { flex: 0 0 auto; }
+.al-logo__word { font-family: var(--wp--preset--font-family--display); font-weight: 700; font-size: 22px; letter-spacing: -0.02em; }
+.al-logo__sub { font-family: var(--wp--preset--font-family--mono); font-weight: 500; font-size: 10.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--al-muted); padding: 4px 0 0 2px; align-self: center; }
 
 /* Hero */
 .al-hero { position: relative; min-height: min(860px, 100svh); display: flex; align-items: center; overflow: hidden; }

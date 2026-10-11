@@ -65,3 +65,21 @@ add_action(
 remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
 remove_action( 'wp_print_styles', 'print_emoji_styles' );
 add_filter( 'xmlrpc_enabled', '__return_false' );
+
+/**
+ * Favicon from the theme, used until a Site Icon is set in the Customizer.
+ */
+add_action(
+	'wp_head',
+	function () {
+		if ( has_site_icon() ) {
+			return;
+		}
+		$img = get_template_directory_uri() . '/assets/img/';
+		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( $img . 'favicon.svg' ) );
+		printf( '<link rel="icon" href="%s" sizes="32x32" type="image/png">' . "\n", esc_url( $img . 'favicon-32.png' ) );
+		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( $img . 'favicon-180.png' ) );
+		echo '<meta name="theme-color" content="#07080D">' . "\n";
+	},
+	2
+);
