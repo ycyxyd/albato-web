@@ -138,7 +138,7 @@
 				y: 0,
 				duration: 0.9,
 				ease: 'power3.out',
-				scrollTrigger: { trigger: el, start: 'top 85%', once: true }
+				scrollTrigger: { trigger: el, start: 'top 94%', once: true }
 			} );
 		} );
 

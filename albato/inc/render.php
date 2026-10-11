@@ -396,7 +396,7 @@ function albato_projects_accordion() {
 		}
 	}
 
-	$html  = '<div class="alignwide al-projects al-reveal" data-al-projects>';
+	$html  = '<div class="alignwide al-projects" data-al-projects>';
 	$html .= '<div class="al-projects__filter" role="group" aria-label="Projekte nach Branche filtern">';
 	$html .= '<button type="button" class="al-filter" data-filter="all" aria-pressed="true">Alle <span>' . count( $projects ) . '</span></button>';
 	foreach ( $groups as $key => $label ) {
