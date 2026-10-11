@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ALBATO_VERSION', '0.3.2' );
+define( 'ALBATO_VERSION', '0.3.3' );
 
 require_once __DIR__ . '/inc/content.php';
 require_once __DIR__ . '/inc/projects.php';
@@ -20,6 +20,8 @@ require_once __DIR__ . '/inc/seo.php';
 require_once __DIR__ . '/inc/robots.php';
 require_once __DIR__ . '/inc/setup.php';
 require_once __DIR__ . '/inc/indexnow.php';
+require_once __DIR__ . '/inc/settings.php';
+require_once __DIR__ . '/inc/quick-contact.php';
 
 /**
  * Theme supports and editor styles.

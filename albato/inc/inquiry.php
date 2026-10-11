@@ -159,9 +159,18 @@ function albato_handle_inquiry( $in ) {
 		)
 	);
 
-	$to      = apply_filters( 'albato_inquiry_recipient', get_option( 'admin_email' ) );
-	$headers = array( 'Reply-To: ' . str_replace( array( "\r", "\n", '<', '>' ), '', $f['name'] ) . ' <' . $f['email'] . '>' );
-	wp_mail( $to, '[albato.de] ' . $title, $body, $headers );
+	// Inquiries go to the business mailbox (readable in Plesk webmail); a reply goes straight to the sender.
+	$to      = apply_filters( 'albato_inquiry_recipient', albato_contact_email() );
+	$host    = wp_parse_url( home_url(), PHP_URL_HOST );
+	$headers = array(
+		'From: Albato SoftIT Website <wordpress@' . preg_replace( '/^www\./', '', (string) $host ) . '>',
+		'Reply-To: ' . str_replace( array( "\r", "\n", '<', '>' ), '', $f['name'] ) . ' <' . $f['email'] . '>',
+	);
+	$sent    = wp_mail( $to, '[albato.de] ' . $title, $body, $headers );
+	if ( ! $sent ) {
+		// Fallback: the inquiry is stored anyway; also try the WordPress admin address.
+		wp_mail( get_option( 'admin_email' ), '[albato.de] ' . $title, $body, $headers );
+	}
 
 	return true;
 }

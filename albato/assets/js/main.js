@@ -397,6 +397,42 @@
 		} );
 	}
 
+	/* Quick contact: tap to open on touch, QR codes rendered on first open. */
+	function initQuickContact() {
+		var box = document.querySelector( '[data-al-quick]' );
+		if ( ! box ) {
+			return;
+		}
+		var tab = box.querySelector( '.al-quick__tab' );
+		var drawn = false;
+		function draw() {
+			if ( drawn || ! window.qrcode ) {
+				return;
+			}
+			drawn = true;
+			box.querySelectorAll( '[data-al-qr]' ).forEach( function ( el ) {
+				var qr = window.qrcode( 0, 'M' );
+				qr.addData( el.getAttribute( 'data-al-qr' ) );
+				qr.make();
+				el.innerHTML = qr.createSvgTag( { cellSize: 4, margin: 1, scalable: true } );
+			} );
+		}
+		function set( open ) {
+			box.classList.toggle( 'is-open', open );
+			tab.setAttribute( 'aria-expanded', open ? 'true' : 'false' );
+			if ( open ) { draw(); }
+		}
+		box.addEventListener( 'mouseenter', draw );
+		box.addEventListener( 'focusin', draw );
+		tab.addEventListener( 'click', function () { set( ! box.classList.contains( 'is-open' ) ); } );
+		document.addEventListener( 'click', function ( e ) {
+			if ( box.classList.contains( 'is-open' ) && ! box.contains( e.target ) ) { set( false ); }
+		} );
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'Escape' && box.classList.contains( 'is-open' ) ) { set( false ); tab.focus(); }
+		} );
+	}
+
 	/* Project history: filter by group. */
 	function initProjects() {
 		var box = document.querySelector( '[data-al-projects]' );
@@ -462,6 +498,7 @@
 		initAssistant();
 		initDetails();
 		initProjects();
+		initQuickContact();
 		revealFallback();
 	} );
 }() );
