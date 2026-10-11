@@ -379,3 +379,57 @@ function albato_inquiry_form() {
 	$html .= '</form>';
 	return $html;
 }
+
+
+/**
+ * Project history as an accordion with group filters (filters appear only with JavaScript).
+ */
+function albato_projects_accordion() {
+	$projects = albato_projects();
+	$groups   = albato_project_groups();
+	$counts   = array_fill_keys( array_keys( $groups ), 0 );
+	foreach ( $projects as $p ) {
+		foreach ( $p['gruppe'] as $g ) {
+			if ( isset( $counts[ $g ] ) ) {
+				++$counts[ $g ];
+			}
+		}
+	}
+
+	$html  = '<div class="alignwide al-projects al-reveal" data-al-projects>';
+	$html .= '<div class="al-projects__filter" role="group" aria-label="Projekte nach Branche filtern">';
+	$html .= '<button type="button" class="al-filter" data-filter="all" aria-pressed="true">Alle <span>' . count( $projects ) . '</span></button>';
+	foreach ( $groups as $key => $label ) {
+		if ( $counts[ $key ] ) {
+			$html .= '<button type="button" class="al-filter" data-filter="' . esc_attr( $key ) . '" aria-pressed="false">' . esc_html( $label ) . ' <span>' . (int) $counts[ $key ] . '</span></button>';
+		}
+	}
+	$html .= '</div><div class="al-projects__list">';
+
+	foreach ( $projects as $i => $p ) {
+		$title = ! empty( $p['kunde'] ) ? $p['kunde'] . ': ' . $p['title'] : $p['title'];
+		$html .= '<details class="al-project" data-groups="' . esc_attr( implode( ' ', $p['gruppe'] ) ) . '"' . ( 0 === $i ? ' open' : '' ) . '>';
+		$html .= '<summary>';
+		$html .= '<span class="al-project__time al-mono">' . esc_html( $p['zeit'] ) . '</span>';
+		$html .= '<span class="al-project__head"><span class="al-project__title">' . esc_html( $title ) . '</span><span class="al-project__kurz">' . esc_html( $p['kurz'] ) . '</span></span>';
+		$html .= '<span class="al-project__branche">' . esc_html( $p['branche'] ) . '</span>';
+		$html .= '<span class="al-faq__plus" aria-hidden="true"></span>';
+		$html .= '</summary><div class="al-project__body"><div class="al-project__main"><p class="al-mono al-project__label">Aufgaben</p><ul class="al-project__points">';
+		foreach ( $p['punkte'] as $pt ) {
+			$html .= '<li>' . esc_html( $pt ) . '</li>';
+		}
+		$html .= '</ul></div><div class="al-project__meta"><dl>';
+		$html .= '<div><dt class="al-mono">Branche</dt><dd>' . esc_html( $p['branche'] ) . '</dd></div>';
+		$html .= '<div><dt class="al-mono">Rolle</dt><dd>' . esc_html( $p['rolle'] ) . '</dd></div>';
+		if ( ! empty( $p['team'] ) ) {
+			$html .= '<div><dt class="al-mono">Team</dt><dd>' . esc_html( $p['team'] ) . ' Personen</dd></div>';
+		}
+		$html .= '</dl><ul class="al-chips">';
+		foreach ( $p['tech'] as $t ) {
+			$html .= '<li class="al-chip">' . esc_html( $t ) . '</li>';
+		}
+		$html .= '</ul></div></div></details>';
+	}
+	$html .= '</div></div>';
+	return $html;
+}

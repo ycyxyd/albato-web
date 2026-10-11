@@ -5,6 +5,7 @@
 	'use strict';
 
 	var root = document.documentElement;
+	root.classList.add( 'al-has-js' );
 	var reduceMotion = window.matchMedia && window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
 
 	/* Before/after tabs work even without animation. */
@@ -140,6 +141,12 @@
 				scrollTrigger: { trigger: el, start: 'top 85%', once: true }
 			} );
 		} );
+
+		/* Positions change once fonts and images are loaded */
+		window.addEventListener( 'load', function () { window.ScrollTrigger.refresh(); } );
+		if ( document.fonts && document.fonts.ready ) {
+			document.fonts.ready.then( function () { window.ScrollTrigger.refresh(); } );
+		}
 
 		/* Hero headline split into lines */
 		var h1 = document.querySelector( '.al-hero h1' );
@@ -390,6 +397,46 @@
 		} );
 	}
 
+	/* Project history: filter by group. */
+	function initProjects() {
+		var box = document.querySelector( '[data-al-projects]' );
+		if ( ! box ) {
+			return;
+		}
+		var buttons = box.querySelectorAll( '.al-filter' );
+		var items = box.querySelectorAll( '.al-project' );
+		buttons.forEach( function ( b ) {
+			b.addEventListener( 'click', function () {
+				var f = b.getAttribute( 'data-filter' );
+				buttons.forEach( function ( x ) { x.setAttribute( 'aria-pressed', x === b ? 'true' : 'false' ); } );
+				items.forEach( function ( it ) {
+					var groups = ( it.getAttribute( 'data-groups' ) || '' ).split( ' ' );
+					it.hidden = f !== 'all' && groups.indexOf( f ) === -1;
+				} );
+				if ( window.ScrollTrigger ) { window.ScrollTrigger.refresh(); }
+			} );
+		} );
+	}
+
+	/* Safety net: never leave content invisible if an animation did not run. */
+	function revealCheck() {
+		document.querySelectorAll( '.al-js .al-reveal' ).forEach( function ( el ) {
+			var r = el.getBoundingClientRect();
+			if ( r.top < window.innerHeight * 0.8 && r.bottom > 0 && parseFloat( getComputedStyle( el ).opacity ) < 0.05 ) {
+				el.style.opacity = '1';
+				el.style.transform = 'none';
+			}
+		} );
+	}
+	function revealFallback() {
+		var t = 0;
+		setTimeout( revealCheck, 2500 );
+		window.addEventListener( 'scroll', function () {
+			clearTimeout( t );
+			t = setTimeout( revealCheck, 900 );
+		}, { passive: true } );
+	}
+
 	/* Opening FAQ items changes the page height: let ScrollTrigger recalculate. */
 	function initDetails() {
 		document.querySelectorAll( 'details' ).forEach( function ( d ) {
@@ -414,5 +461,7 @@
 		initInquiryForm();
 		initAssistant();
 		initDetails();
+		initProjects();
+		revealFallback();
 	} );
 }() );

@@ -14,28 +14,19 @@ echo albato_page_hero(
 		'crumbs'  => array( array( 'Projekte', null ) ),
 		'eyebrow' => 'Projekte & Referenzen',
 		'h1'      => 'Erfahrung aus mehr als 20 Projekten',
-		'intro'   => 'Versicherungen, Banken, Bundesbehörden, Gesundheitswesen und Handel. Eine Auswahl der Vorhaben, die wir von der Anforderung bis zum Go-live begleitet haben.',
-		'buttons' => array( array( 'Projekt anfragen', '/kontakt/' ) ),
+		'intro'   => 'Versicherungen, Banken, Bundesbehörden, Gesundheitswesen, Handel und eigene KI-Produkte. Hier finden Sie alle Projekte seit 2007, von der Anforderung bis zum Go-live.',
+		'buttons' => array( array( 'Zur Projekthistorie', '#projekthistorie' ), array( 'Projekt anfragen', '/kontakt/', 'ghost' ) ),
 	)
 );
 
-echo albato_section( albato_product_block(), 'al-section al-section--flush-top' );
 
-list( $albato_cols, $albato_span ) = albato_grid_layout( count( albato_cases() ) );
-$albato_cases = '<div class="alignwide al-grid al-case-grid" style="--al-cols:' . (int) $albato_cols . '">';
-foreach ( albato_cases() as $albato_ci => $albato_c ) {
-	$albato_wide   = ( 0 === $albato_ci && $albato_span > 1 ) ? ' al-span" style="--al-span:' . (int) $albato_span : '';
-	$albato_cases .= '<article class="al-card al-case al-reveal' . $albato_wide . '">';
-	$albato_cases .= '<p class="al-mono al-case__meta"><span>' . esc_html( $albato_c['branche'] ) . '</span><span>' . esc_html( $albato_c['jahr'] ) . '</span></p>';
-	$albato_cases .= '<h3>' . esc_html( $albato_c['title'] ) . '</h3><p>' . esc_html( $albato_c['text'] ) . '</p>';
-	$albato_cases .= '<p class="al-case__role"><span class="al-mono">Rolle</span> ' . esc_html( $albato_c['rolle'] ) . '</p><ul class="al-chips">';
-	foreach ( $albato_c['tags'] as $albato_t ) {
-		$albato_cases .= '<li class="al-chip">' . esc_html( $albato_t ) . '</li>';
-	}
-	$albato_cases .= '</ul></article>';
-}
-$albato_cases .= '</div>';
-echo albato_section( albato_heading( 'Ausgewählte Projekte', 'Was wir gebaut haben', 'Kundennamen nennen wir nur mit Freigabe. Im persönlichen Gespräch erzählen wir gern mehr.' ) . $albato_cases, 'al-section' );
+echo albato_section(
+	albato_heading( 'Projekthistorie', 'Alle Projekte seit 2007', 'Klicken Sie auf ein Projekt für Aufgaben, Rolle und Technologien. Kundennamen nennen wir nur mit Freigabe, im persönlichen Gespräch erzählen wir gern mehr.' ) . albato_projects_accordion(),
+	'al-section al-section--flush-top',
+	'projekthistorie'
+);
+
+echo albato_section( albato_product_block(), 'al-section al-section--tight' );
 
 $albato_wall = '<ul class="alignwide al-logo-wall">';
 foreach ( albato_industries() as $albato_ind ) {
