@@ -27,13 +27,16 @@ $albato_sections = array(
 	array( '10. Ihre Rechte', '<p>Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen die Verarbeitung (Art. 21). Eine erteilte Einwilligung können Sie jederzeit widerrufen (Art. 7 Abs. 3). Schreiben Sie dazu einfach an <a href="mailto:' . $albato_email . '">' . $albato_email . '</a>.</p><p>Außerdem können Sie sich bei einer Datenschutz-Aufsichtsbehörde beschweren. Für uns zuständig ist die Landesbeauftragte für Datenschutz und Informationsfreiheit Nordrhein-Westfalen, Kavalleriestraße 2-4, 40213 Düsseldorf.</p>' ),
 	array( '11. Automatisierte Entscheidungen', '<p>Wir treffen keine automatisierten Entscheidungen und erstellen keine Profile im Sinne von Art. 22 DSGVO.</p>' ),
 );
+$albato_extra = array();
 if ( function_exists( 'albato_quick_contact_active' ) && albato_quick_contact_active() ) {
-	array_splice(
-		$albato_sections,
-		7,
-		0,
-		array( array( '7a. Kontakt über WhatsApp und WeChat', '<p>Am rechten Bildschirmrand bieten wir die Kontaktaufnahme über WhatsApp (WhatsApp Ireland Limited) und WeChat (Tencent) an. Die QR-Codes werden lokal erzeugt, beim bloßen Besuch der Website werden keine Daten an diese Anbieter übertragen. Erst wenn Sie einen Code scannen oder auf „Chat öffnen“ tippen, verarbeiten die Anbieter Ihre Daten nach ihren eigenen Datenschutzbestimmungen, auch in Drittländern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a und b DSGVO. Alternativ erreichen Sie uns jederzeit per E-Mail oder über das Kontaktformular.</p>' ) )
-	);
+	$albato_extra[] = array( '7a. Kontakt über WhatsApp und WeChat', '<p>Am rechten Bildschirmrand bieten wir die Kontaktaufnahme über WhatsApp (WhatsApp Ireland Limited) und WeChat (Tencent) an. Die QR-Codes werden lokal erzeugt, beim bloßen Besuch der Website werden keine Daten an diese Anbieter übertragen. Erst wenn Sie einen Code scannen oder auf „Chat öffnen“ tippen, verarbeiten die Anbieter Ihre Daten nach ihren eigenen Datenschutzbestimmungen, auch in Drittländern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a und b DSGVO. Alternativ erreichen Sie uns jederzeit per E-Mail oder über das Kontaktformular.</p>' );
+}
+$albato_ai = (string) get_option( 'albato_ai_provider', '' );
+if ( '' !== $albato_ai ) {
+	$albato_extra[] = array( '7b. KI-Assistent (Chatbot)', '<p>Auf der Website bieten wir einen KI-Assistenten an, der Fragen zu unseren Leistungen beantwortet. Er lädt erst, nachdem Sie im Cookie-Banner der Kategorie „Funktional“ zugestimmt haben. Ihre Eingaben werden zur Erzeugung der Antwort an ' . esc_html( $albato_ai ) . ' übermittelt, dabei kann eine Übermittlung in ein Drittland stattfinden. Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung. Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO, die Sie jederzeit über die Cookie-Einstellungen widerrufen können. Bitte geben Sie im Chat keine sensiblen Daten ein. Die Antworten werden von einer KI erzeugt und sind nicht verbindlich.</p>' );
+}
+if ( $albato_extra ) {
+	array_splice( $albato_sections, 7, 0, $albato_extra );
 }
 foreach ( $albato_sections as $albato_s ) {
 	$albato_html .= '<h2>' . esc_html( $albato_s[0] ) . '</h2>' . $albato_s[1];

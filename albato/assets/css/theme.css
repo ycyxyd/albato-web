@@ -1,5 +1,13 @@
 /* Albato theme styles. Tokens come from theme.json (--wp--preset--*). */
 
+/* With the AI chatbot bubble bottom right, our own floating elements move up. */
+.al-has-ai .al-assistant-fab { bottom: 100px; }
+.al-has-ai .al-assistant { bottom: 168px; }
+@media (max-width: 600px) {
+	.al-has-ai .al-assistant-fab { bottom: 88px; }
+	.al-has-ai .al-quick { bottom: 156px; }
+}
+
 :root {
 	--al-ground: var(--wp--preset--color--ground, #07080D);
 	--al-surface: var(--wp--preset--color--surface, #0D1017);

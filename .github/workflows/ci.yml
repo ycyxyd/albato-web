@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  lint-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+
+      - name: PHP syntax check
+        run: find albato -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: JavaScript syntax check
+        run: node --check albato/assets/js/main.js
+
+      - name: theme.json is valid JSON
+        run: node -e "JSON.parse(require('fs').readFileSync('albato/theme.json','utf8'))"
+
+      - name: Version consistency (style.css and functions.php)
+        run: |
+          A=$(grep -m1 '^Version:' albato/style.css | awk '{print $2}')
+          B=$(grep -m1 "ALBATO_VERSION" albato/functions.php | sed -E "s/.*'([0-9.]+)'.*/\1/")
+          echo "style.css=$A functions.php=$B"
+          test "$A" = "$B"
+
+      - name: Build theme zip
+        run: |
+          V=$(grep -m1 '^Version:' albato/style.css | awk '{print $2}')
+          zip -qr "albato-theme-$V.zip" albato -x "albato/.git*"
+          echo "ZIP=albato-theme-$V.zip" >> "$GITHUB_ENV"
+
+      - name: Upload zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: albato-theme
+          path: ${{ env.ZIP }}
+
+      - name: Attach zip to release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP }}

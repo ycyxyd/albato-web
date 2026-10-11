@@ -22,6 +22,7 @@ function albato_settings_fields() {
 		'albato_whatsapp'         => array( 'WhatsApp-Nummer', 'text', 'Internationales Format, z. B. +49 176 12345678. Aktiviert den WhatsApp-Kontakt am rechten Rand.' ),
 		'albato_wechat_id'        => array( 'WeChat-ID', 'text', 'Optional, wird unter dem QR-Code angezeigt.' ),
 		'albato_wechat_qr'        => array( 'WeChat-QR-Code (Bild-URL)', 'media', 'Bild in der Mediathek hochladen und hier auswählen. Aktiviert den WeChat-Kontakt am rechten Rand.' ),
+		'albato_ai_provider'      => array( 'KI-Assistent: Anbieter', 'text', 'Erst eintragen, wenn der Chatbot (AI Engine) aktiv ist, z. B. „Anthropic PBC, San Francisco, USA“. Ergänzt automatisch die Datenschutzerklärung.' ),
 	);
 }
 
@@ -132,6 +133,19 @@ add_filter(
 	function ( $to ) {
 		$v = (string) get_option( 'albato_inquiry_email', '' );
 		return is_email( $v ) ? $v : $to;
+	}
+);
+
+/**
+ * When the AI chatbot is active its bubble sits bottom right: move our own buttons up.
+ */
+add_filter(
+	'body_class',
+	function ( $classes ) {
+		if ( '' !== (string) get_option( 'albato_ai_provider', '' ) ) {
+			$classes[] = 'al-has-ai';
+		}
+		return $classes;
 	}
 );
 
