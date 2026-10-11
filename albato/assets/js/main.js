@@ -254,12 +254,22 @@
 		} );
 	}
 
-	/* Anfrage-Assistent: a fixed dialog (no AI) that asks the same questions as the form. */
+	/* Assistant panel: optional KI-Assistent (server-side, text only) plus the fixed Anfrage dialog (no AI). */
 	function initAssistant() {
 		var cfg = window.albatoInquiry;
+		var ai = window.albatoAI || null;
 		var triggers = document.querySelectorAll( '[data-al-assistant]' );
 		if ( ! cfg || ! window.fetch || ! triggers.length ) {
 			return;
+		}
+		if ( ai ) {
+			triggers.forEach( function ( t ) {
+				var l = t.querySelector( '.al-assistant-fab__label' );
+				if ( l ) {
+					l.textContent = 'Fragen? KI-Assistent';
+					t.setAttribute( 'aria-label', 'KI-Assistent und Anfrage öffnen' );
+				}
+			} );
 		}
 		var panel = document.createElement( 'div' );
 		panel.className = 'al-assistant';
@@ -270,7 +280,7 @@
 		panel.hidden = true;
 		panel.innerHTML =
 			'<div class="al-assistant__head"><span class="al-assistant-fab__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="5" width="14" height="11" rx="4" stroke="#041015" stroke-width="1.6"/><circle cx="8" cy="10.5" r="1.3" fill="#041015"/><circle cx="12" cy="10.5" r="1.3" fill="#041015"/></svg></span>' +
-			'<div><strong id="al-assistant-title">Anfrage-Assistent</strong><small>Automatischer Dialog, Antwort per E-Mail</small></div>' +
+			'<div><strong id="al-assistant-title">' + ( ai ? 'KI-Assistent' : 'Anfrage-Assistent' ) + '</strong><small>' + ( ai ? 'Antworten von einer KI, unverbindlich' : 'Automatischer Dialog, Antwort per E-Mail' ) + '</small></div>' +
 			'<button type="button" class="al-assistant__close" aria-label="Schließen">×</button></div>' +
 			'<div class="al-assistant__log" aria-live="polite"></div><div class="al-assistant__input"></div>';
 		document.body.appendChild( panel );
@@ -305,7 +315,7 @@
 			box.firstChild.focus();
 		}
 		function stepMessage() {
-			say( 'Hallo! Ich nehme Ihre Anfrage auf und leite sie direkt an Dong Yang weiter. Ich bin ein automatischer Dialog, keine KI.\n\nWorum geht es?' );
+			say( ai ? 'Gern. Ich nehme Ihre Anfrage auf und leite sie direkt an Dong Yang weiter. Dieser Teil ist ein fester Dialog ohne KI.\n\nWorum geht es?' : 'Hallo! Ich nehme Ihre Anfrage auf und leite sie direkt an Dong Yang weiter. Ich bin ein automatischer Dialog, keine KI.\n\nWorum geht es?' );
 			input.innerHTML = '<label class="screen-reader-text" for="al-a-msg">Ihre Nachricht</label><textarea id="al-a-msg" maxlength="4000" placeholder="Kurz Ihr Vorhaben oder Ihre Frage"></textarea><div class="al-assistant__row"><button type="button" class="al-btn">Weiter</button></div>';
 			var ta = input.querySelector( 'textarea' );
 			ta.focus();
@@ -367,13 +377,99 @@
 			} );
 		}
 
+		function linkify( text ) {
+			return esc( text )
+				.replace( /https:\/\/(www\.)?albato\.de[^\s<]*/g, function ( u ) {
+					var clean = u.replace( /[.,;:!?)]+$/, '' );
+					return '<a href="' + clean + '">' + clean + '</a>' + u.slice( clean.length );
+				} )
+				.replace( /\b(info@albato\.de)\b/g, '<a href="mailto:$1">$1</a>' );
+		}
+		function sayBot( text ) {
+			var m = document.createElement( 'div' );
+			m.className = 'al-msg al-msg--bot';
+			m.innerHTML = linkify( text );
+			log.appendChild( m );
+			log.scrollTop = log.scrollHeight;
+			return m;
+		}
+		var sid = '';
+		var busy = false;
+		function stepChoose() {
+			say( 'Hallo! Ich bin der KI-Assistent von Albato SoftIT. Fragen Sie mich zu Leistungen, Projekten und Zusammenarbeit. Oder senden Sie direkt eine Anfrage, dann meldet sich Dong Yang persönlich.' );
+			chips( [ 'Frage stellen', 'Projekt anfragen' ], function ( v ) {
+				if ( v === 'Frage stellen' ) {
+					stepAI();
+				} else {
+					stepMessage();
+				}
+			} );
+		}
+		function stepAI() {
+			input.innerHTML =
+				'<p class="al-assistant__note">Antworten erzeugt eine KI, sie sind unverbindlich. Mit dem Senden wird Ihre Nachricht zur Beantwortung an ' + esc( ai.org || 'unseren KI-Anbieter' ) + ' übermittelt. Bitte keine sensiblen Daten eingeben. <a href="/datenschutz/">Datenschutz</a></p>' +
+				'<div class="al-assistant__row"><label class="screen-reader-text" for="al-ai-msg">Ihre Frage</label><textarea id="al-ai-msg" maxlength="800" rows="2" placeholder="Ihre Frage"></textarea><button type="button" class="al-btn">Senden</button></div>' +
+				'<button type="button" class="al-assistant__switch">Lieber direkt eine Anfrage senden</button>';
+			var ta = input.querySelector( 'textarea' );
+			var btn = input.querySelector( '.al-btn' );
+			ta.focus();
+			function send() {
+				var v = ta.value.trim();
+				if ( busy || v.length < 2 ) {
+					return;
+				}
+				busy = true;
+				btn.disabled = true;
+				say( v, 'user' );
+				ta.value = '';
+				var typing = document.createElement( 'div' );
+				typing.className = 'al-msg al-msg--bot al-msg--typing';
+				typing.textContent = 'Schreibt';
+				log.appendChild( typing );
+				log.scrollTop = log.scrollHeight;
+				fetch( ai.endpoint, {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					credentials: 'omit',
+					body: JSON.stringify( { message: v, sid: sid, token: ai.token } )
+				} ).then( function ( r ) {
+					return r.json().catch( function () { return {}; } );
+				} ).then( function ( j ) {
+					if ( j && j.sid ) { sid = j.sid; }
+					typing.remove();
+					sayBot( ( j && j.reply ) || 'Das hat nicht geklappt. Schreiben Sie uns gern über https://albato.de/kontakt/.' );
+				} ).catch( function () {
+					typing.remove();
+					sayBot( 'Keine Verbindung. Schreiben Sie uns gern an ' + cfg.email + '.' );
+				} ).then( function () {
+					busy = false;
+					btn.disabled = false;
+					ta.focus();
+				} );
+			}
+			btn.addEventListener( 'click', send );
+			ta.addEventListener( 'keydown', function ( e ) {
+				if ( e.key === 'Enter' && ! e.shiftKey ) {
+					e.preventDefault();
+					send();
+				}
+			} );
+			input.querySelector( '.al-assistant__switch' ).addEventListener( 'click', function () {
+				stepMessage();
+			} );
+		}
+
 		function open( trigger ) {
 			lastTrigger = trigger;
 			panel.hidden = false;
 			requestAnimationFrame( function () { panel.classList.add( 'is-open' ); } );
 			if ( ! started ) {
 				started = true;
-				stepMessage();
+				if ( ai ) {
+					stepChoose();
+				} else {
+					stepMessage();
+				}
 			} else {
 				var f = input.querySelector( 'textarea, input, button' );
 				if ( f ) { f.focus(); }

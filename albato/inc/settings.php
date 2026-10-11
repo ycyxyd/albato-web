@@ -22,19 +22,56 @@ function albato_settings_fields() {
 		'albato_whatsapp'         => array( 'WhatsApp-Nummer', 'text', 'Internationales Format, z. B. +49 176 12345678. Aktiviert den WhatsApp-Kontakt am rechten Rand.' ),
 		'albato_wechat_id'        => array( 'WeChat-ID', 'text', 'Optional, wird unter dem QR-Code angezeigt.' ),
 		'albato_wechat_qr'        => array( 'WeChat-QR-Code (Bild-URL)', 'media', 'Bild in der Mediathek hochladen und hier auswählen. Aktiviert den WeChat-Kontakt am rechten Rand.' ),
-		'albato_ai_provider'      => array( 'KI-Assistent: Anbieter', 'text', 'Erst eintragen, wenn der Chatbot (AI Engine) aktiv ist, z. B. „Anthropic PBC, San Francisco, USA“. Ergänzt automatisch die Datenschutzerklärung.' ),
+		'_ai'                     => array( 'KI-Assistent (Website-Chat und Telegram)', 'section', 'Der Assistent beantwortet Fragen zu Leistungen und Zusammenarbeit. Er hat keinen Zugriff auf E-Mails, Daten oder Einstellungen und kann nur Text antworten.' ),
+		'albato_ai_preset'        => array( 'Anbieter', 'select', 'Cloudflare: Konto-ID und API-Token (Vorlage „Workers AI“) aus dash.cloudflare.com. Das Gratis-Kontingent reicht für etwa 150 Antworten am Tag, danach pausiert der Assistent bis zum nächsten Tag. Es entstehen keine Kosten.' ),
+		'albato_ai_account'       => array( 'Cloudflare-Konto-ID', 'text', 'Nur für Cloudflare. 32 Zeichen, steht im Cloudflare-Dashboard rechts unter „Account ID“.' ),
+		'albato_ai_key'           => array( 'API-Schlüssel', 'secret', 'Wird verschlüsselt gespeichert und nie angezeigt. Leer lassen = unverändert, „-“ = löschen.' ),
+		'albato_ai_model'         => array( 'Modell', 'text', 'Leer lassen für den Standard des Anbieters. Cloudflare: @cf/mistralai/mistral-small-3.1-24b-instruct' ),
+		'albato_ai_base'          => array( 'API-Adresse (nur Benutzerdefiniert)', 'url', 'OpenAI-kompatible Basis-URL, z. B. https://api.example.eu/v1' ),
+		'albato_ai_provider'      => array( 'Anbieter für die Datenschutzerklärung (nur Benutzerdefiniert)', 'text', 'Name und Sitz des Anbieters, z. B. „Beispiel GmbH, Berlin“.' ),
+		'albato_ai_cap'           => array( 'Höchstzahl Antworten pro Tag', 'number', 'Schutz vor Missbrauch und Kosten. Standard: 300' ),
+		'albato_ai_web'           => array( 'Website-Chat', 'checkbox', 'KI-Assistent im Chatfenster („Projekt anfragen“ unten rechts) anbieten.' ),
+		'albato_tg_token'         => array( 'Telegram-Bot-Token', 'secret', 'Von @BotFather. Wird verschlüsselt gespeichert. Danach unten „Telegram verbinden“ klicken. Nur auf albato.de verbinden, nicht auf staging (ein Bot hat nur eine Webhook-Adresse).' ),
 	);
+}
+
+/**
+ * Options for select fields.
+ *
+ * @param string $key Option name.
+ */
+function albato_settings_choices( $key ) {
+	if ( 'albato_ai_preset' === $key && function_exists( 'albato_ai_presets' ) ) {
+		return wp_list_pluck( albato_ai_presets(), 'label' );
+	}
+	return array();
 }
 
 add_action(
 	'admin_init',
 	function () {
 		foreach ( albato_settings_fields() as $key => $f ) {
+			if ( 'section' === $f[1] ) {
+				continue;
+			}
 			$sanitize = 'sanitize_text_field';
 			if ( 'email' === $f[1] ) {
 				$sanitize = 'sanitize_email';
 			} elseif ( 'url' === $f[1] || 'media' === $f[1] ) {
 				$sanitize = 'esc_url_raw';
+			} elseif ( 'number' === $f[1] ) {
+				$sanitize = 'absint';
+			} elseif ( 'checkbox' === $f[1] ) {
+				$sanitize = function ( $v ) {
+					return $v ? '1' : '';
+				};
+			} elseif ( 'select' === $f[1] ) {
+				$sanitize = function ( $v ) use ( $key ) {
+					$v = sanitize_key( (string) $v );
+					return array_key_exists( $v, albato_settings_choices( $key ) ) ? $v : '';
+				};
+			} elseif ( 'secret' === $f[1] ) {
+				$sanitize = albato_secret_sanitizer( $key );
 			}
 			register_setting( 'albato_settings', $key, array( 'type' => 'string', 'sanitize_callback' => $sanitize, 'default' => '' ) );
 		}
@@ -64,16 +101,39 @@ function albato_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
 	}
-	echo '<div class="wrap"><h1>Albato: Firmendaten und Kontakt</h1>';
+	echo '<div class="wrap"><h1>Albato: Firmendaten, Kontakt und KI-Assistent</h1>';
+	$status = get_transient( 'albato_settings_status' );
+	if ( $status ) {
+		delete_transient( 'albato_settings_status' );
+		echo '<div class="notice notice-info"><p>' . esc_html( $status ) . '</p></div>';
+	}
 	echo '<p>Leere Felder blenden die zugehörigen Elemente auf der Website aus.</p>';
 	echo '<form method="post" action="options.php">';
 	settings_fields( 'albato_settings' );
 	echo '<table class="form-table" role="presentation">';
 	foreach ( albato_settings_fields() as $key => $f ) {
-		$val  = get_option( $key, '' );
-		$type = 'media' === $f[1] ? 'url' : $f[1];
+		if ( 'section' === $f[1] ) {
+			echo '</table><h2>' . esc_html( $f[0] ) . '</h2><p>' . esc_html( $f[2] ) . '</p><table class="form-table" role="presentation">';
+			continue;
+		}
+		$val = get_option( $key, '' );
 		echo '<tr><th scope="row"><label for="' . esc_attr( $key ) . '">' . esc_html( $f[0] ) . '</label></th><td>';
-		echo '<input name="' . esc_attr( $key ) . '" id="' . esc_attr( $key ) . '" type="' . esc_attr( $type ) . '" value="' . esc_attr( $val ) . '" class="regular-text">';
+		if ( 'select' === $f[1] ) {
+			$cur = '' !== $val ? $val : 'cloudflare';
+			echo '<select name="' . esc_attr( $key ) . '" id="' . esc_attr( $key ) . '">';
+			foreach ( albato_settings_choices( $key ) as $v => $label ) {
+				echo '<option value="' . esc_attr( $v ) . '"' . selected( $cur, $v, false ) . '>' . esc_html( $label ) . '</option>';
+			}
+			echo '</select>';
+		} elseif ( 'checkbox' === $f[1] ) {
+			echo '<label><input name="' . esc_attr( $key ) . '" id="' . esc_attr( $key ) . '" type="checkbox" value="1"' . checked( '1', (string) $val, false ) . '> Aktiv</label>';
+		} elseif ( 'secret' === $f[1] ) {
+			$has = '' !== (string) $val && function_exists( 'albato_secret' ) && '' !== albato_secret( $key );
+			echo '<input name="' . esc_attr( $key ) . '" id="' . esc_attr( $key ) . '" type="password" value="" autocomplete="new-password" class="regular-text" placeholder="' . esc_attr( $has ? 'gespeichert' : 'nicht gesetzt' ) . '">';
+		} else {
+			$type = 'media' === $f[1] ? 'url' : $f[1];
+			echo '<input name="' . esc_attr( $key ) . '" id="' . esc_attr( $key ) . '" type="' . esc_attr( $type ) . '" value="' . esc_attr( $val ) . '" class="regular-text">';
+		}
 		if ( 'media' === $f[1] ) {
 			echo ' <button type="button" class="button" data-albato-media="' . esc_attr( $key ) . '">Aus Mediathek wählen</button>';
 			if ( $val ) {
@@ -84,7 +144,35 @@ function albato_settings_page() {
 	}
 	echo '</table>';
 	submit_button( 'Speichern' );
-	echo '</form></div>';
+	echo '</form>';
+
+	if ( function_exists( 'albato_ai_ready' ) ) {
+		$ready = albato_ai_ready();
+		$tg    = (string) get_option( 'albato_tg_username', '' );
+		echo '<h2>Status</h2><table class="form-table" role="presentation">';
+		echo '<tr><th>KI-Anbieter</th><td>' . ( $ready ? 'eingerichtet' : 'unvollständig (Anbieter, Konto-ID bzw. API-Adresse und API-Schlüssel nötig)' ) . '</td></tr>';
+		echo '<tr><th>Website-Chat</th><td>' . ( albato_ai_web_active() ? 'aktiv' : 'aus' ) . '</td></tr>';
+		echo '<tr><th>Telegram</th><td>' . ( $tg ? 'verbunden: <a href="' . esc_url( 'https://t.me/' . $tg ) . '" target="_blank" rel="noopener">@' . esc_html( $tg ) . '</a>' : 'nicht verbunden' ) . '</td></tr>';
+		$err = (string) get_option( 'albato_ai_last_error', '' );
+		if ( $err ) {
+			echo '<tr><th>Letzter Fehler</th><td><code>' . esc_html( $err ) . '</code></td></tr>';
+		}
+		echo '<tr><th>Antworten heute</th><td>' . (int) get_transient( 'albato_ai_day_' . gmdate( 'Ymd' ) ) . '</td></tr>';
+		echo '</table>';
+		$btn = function ( $do, $label, $primary = false ) {
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline-block;margin-right:8px">';
+			echo '<input type="hidden" name="action" value="albato_telegram"><input type="hidden" name="do" value="' . esc_attr( $do ) . '">';
+			wp_nonce_field( 'albato_telegram' );
+			submit_button( $label, $primary ? 'primary' : 'secondary', 'submit', false );
+			echo '</form>';
+		};
+		$btn( 'test', 'KI-Verbindung testen' );
+		$btn( 'connect', 'Telegram verbinden', true );
+		if ( $tg ) {
+			$btn( 'disconnect', 'Telegram trennen' );
+		}
+	}
+	echo '</div>';
 	?>
 	<script>
 	document.querySelectorAll('[data-albato-media]').forEach(function (btn) {
@@ -133,19 +221,6 @@ add_filter(
 	function ( $to ) {
 		$v = (string) get_option( 'albato_inquiry_email', '' );
 		return is_email( $v ) ? $v : $to;
-	}
-);
-
-/**
- * When the AI chatbot is active its bubble sits bottom right: move our own buttons up.
- */
-add_filter(
-	'body_class',
-	function ( $classes ) {
-		if ( '' !== (string) get_option( 'albato_ai_provider', '' ) ) {
-			$classes[] = 'al-has-ai';
-		}
-		return $classes;
 	}
 );
 

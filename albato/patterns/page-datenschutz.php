@@ -28,12 +28,39 @@ $albato_sections = array(
 	array( '11. Automatisierte Entscheidungen', '<p>Wir treffen keine automatisierten Entscheidungen und erstellen keine Profile im Sinne von Art. 22 DSGVO.</p>' ),
 );
 $albato_extra = array();
-if ( function_exists( 'albato_quick_contact_active' ) && albato_quick_contact_active() ) {
-	$albato_extra[] = array( '7a. Kontakt über WhatsApp und WeChat', '<p>Am rechten Bildschirmrand bieten wir die Kontaktaufnahme über WhatsApp (WhatsApp Ireland Limited) und WeChat (Tencent) an. Die QR-Codes werden lokal erzeugt, beim bloßen Besuch der Website werden keine Daten an diese Anbieter übertragen. Erst wenn Sie einen Code scannen oder auf „Chat öffnen“ tippen, verarbeiten die Anbieter Ihre Daten nach ihren eigenen Datenschutzbestimmungen, auch in Drittländern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a und b DSGVO. Alternativ erreichen Sie uns jederzeit per E-Mail oder über das Kontaktformular.</p>' );
+if ( function_exists( 'albato_quick_contact_data' ) && albato_quick_contact_active() ) {
+	$albato_q     = albato_quick_contact_data();
+	$albato_names = array();
+	if ( $albato_q['wa_url'] ) {
+		$albato_names[] = 'WhatsApp (WhatsApp Ireland Limited, Dublin, Irland)';
+	}
+	if ( $albato_q['tg_url'] ) {
+		$albato_names[] = 'Telegram (Telegram FZ-LLC, Dubai, Vereinigte Arabische Emirate)';
+	}
+	if ( $albato_q['wechat_qr'] ) {
+		$albato_names[] = 'WeChat (Tencent International Service Pte. Ltd., Singapur)';
+	}
+	$albato_list    = count( $albato_names ) > 1 ? implode( ', ', array_slice( $albato_names, 0, -1 ) ) . ' und ' . end( $albato_names ) : $albato_names[0];
+	$albato_extra[] = array( '7a. Kontakt über Messenger', '<p>Am rechten Bildschirmrand bieten wir die Kontaktaufnahme über ' . esc_html( $albato_list ) . ' an. Die QR-Codes werden lokal erzeugt. Beim bloßen Besuch der Website werden keine Daten an diese Anbieter übertragen. Erst wenn Sie einen Code scannen oder einen Chat öffnen, verarbeiten die Anbieter Ihre Daten nach ihren eigenen Datenschutzbestimmungen, auch in Drittländern. Rechtsgrundlage ist Art. 6 Abs. 1 lit. a und b DSGVO. Alternativ erreichen Sie uns jederzeit per E-Mail oder über das Kontaktformular.</p>' );
 }
-$albato_ai = (string) get_option( 'albato_ai_provider', '' );
-if ( '' !== $albato_ai ) {
-	$albato_extra[] = array( '7b. KI-Assistent (Chatbot)', '<p>Auf der Website bieten wir einen KI-Assistenten an, der Fragen zu unseren Leistungen beantwortet. Er lädt erst, nachdem Sie im Cookie-Banner der Kategorie „Funktional“ zugestimmt haben. Ihre Eingaben werden zur Erzeugung der Antwort an ' . esc_html( $albato_ai ) . ' übermittelt, dabei kann eine Übermittlung in ein Drittland stattfinden. Mit dem Anbieter besteht ein Vertrag zur Auftragsverarbeitung. Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO, die Sie jederzeit über die Cookie-Einstellungen widerrufen können. Bitte geben Sie im Chat keine sensiblen Daten ein. Die Antworten werden von einer KI erzeugt und sind nicht verbindlich.</p>' );
+if ( function_exists( 'albato_ai_config' ) && ( albato_ai_web_active() || albato_telegram_active() ) ) {
+	$albato_c     = albato_ai_config();
+	$albato_org   = '' !== $albato_c['org'] ? $albato_c['org'] : 'unseren KI-Anbieter';
+	$albato_where = array();
+	if ( albato_ai_web_active() ) {
+		$albato_where[] = 'im Chatfenster der Website (Schaltfläche unten rechts, Auswahl „Frage stellen“)';
+	}
+	if ( albato_telegram_active() ) {
+		$albato_where[] = 'als Telegram-Bot';
+	}
+	if ( 'deepseek' === $albato_c['preset'] ) {
+		$albato_transfer = 'Die Daten werden in China verarbeitet. Für China gibt es keinen Angemessenheitsbeschluss der EU-Kommission, und ein Vertrag zur Auftragsverarbeitung besteht nicht. Die Übermittlung erfolgt nur auf Grundlage Ihrer ausdrücklichen Einwilligung nach Art. 49 Abs. 1 lit. a DSGVO.';
+	} elseif ( 'cloudflare' === $albato_c['preset'] ) {
+		$albato_transfer = 'Cloudflare verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO). Dabei kann eine Übermittlung in die USA stattfinden. Cloudflare ist nach dem EU-US Data Privacy Framework zertifiziert, zusätzlich gelten die EU-Standardvertragsklauseln.';
+	} else {
+		$albato_transfer = 'Der Anbieter verarbeitet die Daten in unserem Auftrag (Art. 28 DSGVO).';
+	}
+	$albato_extra[] = array( '7b. KI-Assistent', '<p>Wir bieten einen KI-Assistenten an, der Fragen zu unseren Leistungen beantwortet, ' . esc_html( implode( ' und ', $albato_where ) ) . '. Er wird erst aktiv, wenn Sie eine Nachricht senden. Vorher werden keine Daten übertragen, und der Assistent setzt keine Cookies.</p><p>Ihre Nachricht und die vorherigen Nachrichten desselben Gesprächs werden zur Erzeugung der Antwort über unseren Server an ' . esc_html( $albato_org ) . ' übermittelt. ' . esc_html( $albato_transfer ) . ' Bei Telegram läuft die Nachricht zusätzlich über die Server von Telegram.</p><p>Der Gesprächsverlauf wird auf unserem Server höchstens eine Stunde gespeichert und danach automatisch gelöscht. Zur Begrenzung der Anfragen speichern wir für eine Stunde einen Hash-Wert Ihrer IP-Adresse bzw. Ihrer Telegram-Chat-ID. Eingaben, die wie Bankdaten oder Passwörter aussehen, werden nicht weitergegeben.</p><p>Rechtsgrundlage ist Ihre Einwilligung nach Art. 6 Abs. 1 lit. a DSGVO, die Sie durch das Senden der Nachricht nach dem Hinweis im Chat erteilen. Sie können sie jederzeit mit Wirkung für die Zukunft widerrufen, etwa per E-Mail. Bitte geben Sie im Chat keine sensiblen Daten ein. Die Antworten werden von einer KI erzeugt und sind nicht verbindlich.</p>' );
 }
 if ( $albato_extra ) {
 	array_splice( $albato_sections, 7, 0, $albato_extra );

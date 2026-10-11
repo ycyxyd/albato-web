@@ -1,12 +1,5 @@
 /* Albato theme styles. Tokens come from theme.json (--wp--preset--*). */
 
-/* With the AI chatbot bubble bottom right, our own floating elements move up. */
-.al-has-ai .al-assistant-fab { bottom: 100px; }
-.al-has-ai .al-assistant { bottom: 168px; }
-@media (max-width: 600px) {
-	.al-has-ai .al-assistant-fab { bottom: 88px; }
-	.al-has-ai .al-quick { bottom: 156px; }
-}
 
 :root {
 	--al-ground: var(--wp--preset--color--ground, #07080D);
@@ -463,6 +456,16 @@ h1, h2, h3 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .al-assistant .al-check label { font-size: 13px; }
 .al-assistant .al-btn { min-height: 44px; }
 .al-assistant__error { color: #FF9AAC; font-size: 14px; margin: 0; }
+.al-assistant__note { margin: 0; color: #7D8696; font-size: 12px; line-height: 1.45; }
+.al-assistant__note a { color: #A3ACBC; }
+.al-assistant__row .al-btn { flex: 0 0 auto; }
+.al-assistant__row textarea { flex: 1 1 auto; min-height: 48px; max-height: 140px; resize: vertical; }
+.al-assistant__switch { justify-self: start; padding: 0; border: 0; background: none; color: #A3ACBC; font: 500 13px var(--wp--preset--font-family--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.al-assistant__switch:hover { color: var(--al-accent); }
+.al-msg a { color: var(--al-accent); word-break: break-word; }
+.al-msg--typing { color: #7D8696; }
+.al-msg--typing::after { content: "…"; display: inline-block; animation: al-blink 1.2s steps(3, end) infinite; }
+@keyframes al-blink { 0% { opacity: .2; } 50% { opacity: 1; } 100% { opacity: .2; } }
 
 /* Project history accordion */
 .al-projects__filter { display: none; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
@@ -542,6 +545,7 @@ h1, h2, h3 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .al-quick__icon { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 50%; }
 .al-quick__icon--wa { color: #fff; background: #25D366; }
 .al-quick__icon--wc { color: #fff; background: #07C160; }
+.al-quick__icon--tg { color: #fff; background: #29A9EB; }
 .al-quick__icon svg { width: 18px; height: 18px; }
 .al-quick__panel {
 	position: absolute; right: 100%; top: 50%; margin-right: 12px; width: max-content; max-width: min(420px, calc(100vw - 96px));
@@ -565,6 +569,8 @@ h1, h2, h3 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .al-quick__qr--img img { object-fit: contain; }
 .al-quick__btn { min-height: 40px; font-size: 14px; padding: 0 16px; background: #25D366; border-color: #25D366; color: #04210F; }
 .al-quick__btn:hover, .al-quick__btn:focus-visible { background: #4BE383; border-color: #4BE383; color: #04210F; }
+.al-quick__btn--tg { background: #29A9EB; border-color: #29A9EB; color: #04121C; }
+.al-quick__btn--tg:hover, .al-quick__btn--tg:focus-visible { background: #5BC0F2; border-color: #5BC0F2; color: #04121C; }
 .al-quick__id { margin: 0; font-size: 13px; color: var(--al-muted); }
 .al-quick__note { margin: 14px 0 0; font-size: 12px; color: #7D8696; max-width: 340px; }
 @media (hover: none) {
