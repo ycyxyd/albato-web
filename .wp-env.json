@@ -1,0 +1,9 @@
+{
+  "core": null,
+  "phpVersion": "8.3",
+  "themes": ["./albato"],
+  "config": {
+    "WP_DEBUG": true,
+    "SCRIPT_DEBUG": true
+  }
+}
