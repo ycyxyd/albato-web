@@ -185,6 +185,220 @@
 		} );
 	}
 
+	/* Send an inquiry to the REST endpoint. */
+	function sendInquiry( data ) {
+		var cfg = window.albatoInquiry || {};
+		data.al_t = cfg.token || '';
+		return fetch( cfg.endpoint, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify( data )
+		} ).then( function ( r ) {
+			return r.json().catch( function () { return {}; } ).then( function ( j ) {
+				if ( ! r.ok || ! j.ok ) {
+					throw new Error( j.message || 'Fehler' );
+				}
+				return j;
+			} );
+		} );
+	}
+
+	/* Contact form: validate and send without reload; plain POST still works without JS. */
+	function initInquiryForm() {
+		var form = document.querySelector( '[data-al-inquiry]' );
+		if ( ! form || ! window.fetch || ! window.albatoInquiry ) {
+			return;
+		}
+		var notice = form.querySelector( '.al-form__notice' );
+		var button = form.querySelector( 'button[type="submit"]' );
+		function show( text, ok ) {
+			notice.hidden = false;
+			notice.className = 'al-form__notice ' + ( ok ? 'is-ok' : 'is-error' );
+			notice.textContent = text;
+		}
+		form.addEventListener( 'submit', function ( e ) {
+			e.preventDefault();
+			var invalid = null;
+			form.querySelectorAll( '[required]' ).forEach( function ( el ) {
+				var bad = el.type === 'checkbox' ? ! el.checked : ! el.value.trim() || ( el.type === 'email' && ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( el.value.trim() ) );
+				el.setAttribute( 'aria-invalid', bad ? 'true' : 'false' );
+				if ( bad && ! invalid ) {
+					invalid = el;
+				}
+			} );
+			if ( invalid ) {
+				show( 'Bitte füllen Sie die markierten Pflichtfelder aus.', false );
+				invalid.focus();
+				return;
+			}
+			var data = {};
+			new FormData( form ).forEach( function ( v, k ) { data[ k ] = v; } );
+			data.source = 'Kontaktformular';
+			button.disabled = true;
+			sendInquiry( data ).then( function () {
+				form.reset();
+				show( 'Danke, Ihre Anfrage ist angekommen. Wir melden uns per E-Mail und vereinbaren einen Termin für die telefonische Beratung.', true );
+			} ).catch( function ( err ) {
+				show( err.message + ' Alternativ erreichen Sie uns unter ' + window.albatoInquiry.email + '.', false );
+			} ).then( function () {
+				button.disabled = false;
+				notice.scrollIntoView( { block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' } );
+			} );
+		} );
+	}
+
+	/* Anfrage-Assistent: a fixed dialog (no AI) that asks the same questions as the form. */
+	function initAssistant() {
+		var cfg = window.albatoInquiry;
+		var triggers = document.querySelectorAll( '[data-al-assistant]' );
+		if ( ! cfg || ! window.fetch || ! triggers.length ) {
+			return;
+		}
+		var panel = document.createElement( 'div' );
+		panel.className = 'al-assistant';
+		panel.setAttribute( 'role', 'dialog' );
+		panel.setAttribute( 'aria-modal', 'false' );
+		panel.setAttribute( 'aria-labelledby', 'al-assistant-title' );
+		panel.setAttribute( 'data-lenis-prevent', '' );
+		panel.hidden = true;
+		panel.innerHTML =
+			'<div class="al-assistant__head"><span class="al-assistant-fab__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none"><rect x="3" y="5" width="14" height="11" rx="4" stroke="#041015" stroke-width="1.6"/><circle cx="8" cy="10.5" r="1.3" fill="#041015"/><circle cx="12" cy="10.5" r="1.3" fill="#041015"/></svg></span>' +
+			'<div><strong id="al-assistant-title">Anfrage-Assistent</strong><small>Automatischer Dialog, Antwort per E-Mail</small></div>' +
+			'<button type="button" class="al-assistant__close" aria-label="Schließen">×</button></div>' +
+			'<div class="al-assistant__log" aria-live="polite"></div><div class="al-assistant__input"></div>';
+		document.body.appendChild( panel );
+		var log = panel.querySelector( '.al-assistant__log' );
+		var input = panel.querySelector( '.al-assistant__input' );
+		var data = { source: 'Anfrage-Assistent' };
+		var started = false;
+		var lastTrigger = null;
+
+		function esc( t ) {
+			var d = document.createElement( 'div' );
+			d.textContent = t;
+			return d.innerHTML;
+		}
+		function say( text, who ) {
+			var m = document.createElement( 'div' );
+			m.className = 'al-msg al-msg--' + ( who || 'bot' );
+			m.textContent = text;
+			log.appendChild( m );
+			log.scrollTop = log.scrollHeight;
+		}
+		function chips( options, onPick ) {
+			input.innerHTML = '<div class="al-assistant__chips"></div>';
+			var box = input.firstChild;
+			options.forEach( function ( o ) {
+				var b = document.createElement( 'button' );
+				b.type = 'button';
+				b.textContent = o;
+				b.addEventListener( 'click', function () { say( o, 'user' ); onPick( o ); } );
+				box.appendChild( b );
+			} );
+			box.firstChild.focus();
+		}
+		function stepMessage() {
+			say( 'Hallo! Ich nehme Ihre Anfrage auf und leite sie direkt an Dong Yang weiter. Ich bin ein automatischer Dialog, keine KI.\n\nWorum geht es?' );
+			input.innerHTML = '<label class="screen-reader-text" for="al-a-msg">Ihre Nachricht</label><textarea id="al-a-msg" maxlength="4000" placeholder="Kurz Ihr Vorhaben oder Ihre Frage"></textarea><div class="al-assistant__row"><button type="button" class="al-btn">Weiter</button></div>';
+			var ta = input.querySelector( 'textarea' );
+			ta.focus();
+			input.querySelector( 'button' ).addEventListener( 'click', function () {
+				var v = ta.value.trim();
+				if ( v.length < 3 ) {
+					ta.setAttribute( 'aria-invalid', 'true' );
+					ta.focus();
+					return;
+				}
+				data.message = v;
+				say( v, 'user' );
+				stepService();
+			} );
+		}
+		function stepService() {
+			say( 'Welche Leistung passt am ehesten?' );
+			chips( ( cfg.services || [] ).concat( [ 'Kurzberatung', 'Weiß ich noch nicht' ] ), function ( v ) { data.service = v; stepTime(); } );
+		}
+		function stepTime() {
+			say( 'Wann möchten Sie starten?' );
+			chips( [ 'Sofort', 'In 1 bis 3 Monaten', 'Später' ], function ( v ) { data.timeframe = v; stepContact(); } );
+		}
+		function stepContact() {
+			say( 'Wie erreichen wir Sie? Nach den Eckdaten vereinbaren wir einen Termin für die telefonische Beratung.' );
+			input.innerHTML =
+				'<input type="text" id="al-a-name" placeholder="Name *" autocomplete="name" maxlength="120" aria-label="Name">' +
+				'<input type="text" id="al-a-company" placeholder="Firma" autocomplete="organization" maxlength="160" aria-label="Firma">' +
+				'<input type="email" id="al-a-email" placeholder="E-Mail *" autocomplete="email" maxlength="160" aria-label="E-Mail">' +
+				'<input type="tel" id="al-a-phone" placeholder="Telefon (optional)" autocomplete="tel" maxlength="60" aria-label="Telefon">' +
+				'<div class="al-check"><input type="checkbox" id="al-a-consent"><label for="al-a-consent">Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert werden. <a href="/datenschutz/">Datenschutz</a></label></div>' +
+				'<p class="al-assistant__error" hidden></p><button type="button" class="al-btn">Anfrage senden</button>';
+			var err = input.querySelector( '.al-assistant__error' );
+			input.querySelector( '#al-a-name' ).focus();
+			input.querySelector( '.al-btn' ).addEventListener( 'click', function () {
+				var btn = this;
+				var name = input.querySelector( '#al-a-name' ).value.trim();
+				var email = input.querySelector( '#al-a-email' ).value.trim();
+				var consent = input.querySelector( '#al-a-consent' ).checked;
+				if ( ! name || ! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test( email ) || ! consent ) {
+					err.hidden = false;
+					err.textContent = 'Bitte Name, gültige E-Mail und Einwilligung angeben.';
+					return;
+				}
+				data.name = name;
+				data.email = email;
+				data.company = input.querySelector( '#al-a-company' ).value.trim();
+				data.phone = input.querySelector( '#al-a-phone' ).value.trim();
+				data.consent = '1';
+				btn.disabled = true;
+				sendInquiry( data ).then( function () {
+					input.innerHTML = '';
+					say( 'Danke, ' + name + '! Ihre Anfrage ist angekommen. Wir melden uns per E-Mail und vereinbaren einen Termin für die telefonische Beratung.' );
+				} ).catch( function ( e ) {
+					btn.disabled = false;
+					err.hidden = false;
+					err.innerHTML = esc( e.message ) + ' Oder schreiben Sie an <a href="mailto:' + esc( cfg.email ) + '">' + esc( cfg.email ) + '</a>.';
+				} );
+			} );
+		}
+
+		function open( trigger ) {
+			lastTrigger = trigger;
+			panel.hidden = false;
+			requestAnimationFrame( function () { panel.classList.add( 'is-open' ); } );
+			if ( ! started ) {
+				started = true;
+				stepMessage();
+			} else {
+				var f = input.querySelector( 'textarea, input, button' );
+				if ( f ) { f.focus(); }
+			}
+		}
+		function close() {
+			panel.classList.remove( 'is-open' );
+			setTimeout( function () { panel.hidden = true; }, 250 );
+			if ( lastTrigger ) { lastTrigger.focus(); }
+		}
+		triggers.forEach( function ( t ) {
+			t.setAttribute( 'aria-haspopup', 'dialog' );
+			t.addEventListener( 'click', function ( e ) {
+				e.preventDefault();
+				if ( panel.classList.contains( 'is-open' ) ) { close(); } else { open( t ); }
+			} );
+		} );
+		panel.querySelector( '.al-assistant__close' ).addEventListener( 'click', close );
+		document.addEventListener( 'keydown', function ( e ) {
+			if ( e.key === 'Escape' && panel.classList.contains( 'is-open' ) ) { close(); }
+		} );
+	}
+
+	/* Opening FAQ items changes the page height: let ScrollTrigger recalculate. */
+	function initDetails() {
+		document.querySelectorAll( 'details' ).forEach( function ( d ) {
+			d.addEventListener( 'toggle', function () {
+				if ( window.ScrollTrigger ) { window.ScrollTrigger.refresh(); }
+			} );
+		} );
+	}
+
 	function ready( fn ) {
 		if ( document.readyState !== 'loading' ) {
 			fn();
@@ -197,5 +411,8 @@
 		initTabs();
 		initParticles();
 		initMotion();
+		initInquiryForm();
+		initAssistant();
+		initDetails();
 	} );
 }() );

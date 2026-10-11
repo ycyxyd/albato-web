@@ -16,14 +16,14 @@
 
 <!-- wp:columns {"verticalAlignment":"center","align":"wide","className":"al-hero__inner","style":{"spacing":{"blockGap":{"left":"56px"},"padding":{"top":"56px","bottom":"96px"}}}} -->
 <div class="wp-block-columns alignwide are-vertically-aligned-center al-hero__inner" style="padding-top:56px;padding-bottom:96px">
-<!-- wp:column {"verticalAlignment":"center","width":"56%"} -->
-<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:56%">
+<!-- wp:column {"verticalAlignment":"center","width":"58%"} -->
+<div class="wp-block-column is-vertically-aligned-center" style="flex-basis:58%">
 <!-- wp:paragraph {"className":"al-mono al-eyebrow"} -->
 <p class="al-mono al-eyebrow">KI-native IT-Partner · Dortmund · Remote im DACH-Raum</p>
 <!-- /wp:paragraph -->
 
 <!-- wp:heading {"level":1} -->
-<h1 class="wp-block-heading">Konzernerfahrung trifft <span class="al-accent">KI-Geschwindigkeit.</span></h1>
+<h1 class="wp-block-heading">Konzernerfahrung trifft <span class="al-accent al-nowrap">KI-Geschwindigkeit.</span></h1>
 <!-- /wp:heading -->
 
 <!-- wp:paragraph {"fontSize":"large","style":{"color":{"text":"#C4CBD7"}}} -->
@@ -36,7 +36,7 @@
 <div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/kontakt/">Projekt anfragen</a></div>
 <!-- /wp:button -->
 <!-- wp:button {"className":"is-style-outline"} -->
-<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="/ki-rechner/">KI-Potenzial berechnen</a></div>
+<div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="/leistungen/">Leistungen ansehen</a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->

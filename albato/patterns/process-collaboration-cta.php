@@ -17,14 +17,8 @@
 <h2 class="wp-block-heading alignwide al-reveal">In fünf Schritten zum Ergebnis</h2>
 <!-- /wp:heading -->
 <!-- wp:html -->
-<ol class="al-steps alignwide" style="list-style:none;padding:0;margin:56px auto 0">
-	<li class="al-steps__line" aria-hidden="true"></li>
-	<li><div class="al-step__num">1</div><h3 style="font-size:19px;margin:20px 0 8px">Anfrage</h3><p style="margin:0;font-size:15px;color:var(--al-muted)">Kostenlos per E-Mail, Chat oder Telefon. Der KI-Assistent klärt die Eckdaten.</p></li>
-	<li><div class="al-step__num">2</div><h3 style="font-size:19px;margin:20px 0 8px">Analyse</h3><p style="margin:0;font-size:15px;color:var(--al-muted)">Prozesse und Daten verstehen, Anwendungsfall festlegen.</p></li>
-	<li><div class="al-step__num">3</div><h3 style="font-size:19px;margin:20px 0 8px">Proof of Concept</h3><p style="margin:0;font-size:15px;color:var(--al-muted)">In wenigen Wochen ein funktionierender Prototyp.</p></li>
-	<li><div class="al-step__num">4</div><h3 style="font-size:19px;margin:20px 0 8px">Umsetzung</h3><p style="margin:0;font-size:15px;color:var(--al-muted)">Kurze Iterationen mit regelmäßigen Demos.</p></li>
-	<li><div class="al-step__num" style="border-color:var(--al-accent-2)">5</div><h3 style="font-size:19px;margin:20px 0 8px">Go-live &amp; Betrieb</h3><p style="margin:0;font-size:15px;color:var(--al-muted)">Einführung, Schulung, Monitoring, Weiterentwicklung.</p></li>
-</ol>
+<?php echo albato_steps_html( albato_steps() ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+
 <!-- /wp:html -->
 </section>
 <!-- /wp:group -->
@@ -63,12 +57,12 @@
 <h2 class="wp-block-heading has-text-align-center al-reveal has-xx-large-font-size">Welche Aufgabe soll KI in Ihrem Unternehmen übernehmen?</h2>
 <!-- /wp:heading -->
 <!-- wp:paragraph {"align":"center","className":"al-reveal","fontSize":"large","style":{"color":{"text":"#C4CBD7"}}} -->
-<p class="has-text-align-center al-reveal has-text-color has-large-font-size" style="color:#C4CBD7">Haben Sie Interesse? Dann melden Sie sich per E-Mail an info@albato.de, über unseren KI-Assistenten oder telefonisch. Ihre Anfrage ist kostenlos.</p>
+<p class="has-text-align-center al-reveal has-text-color has-large-font-size" style="color:#C4CBD7">Haben Sie Interesse? Dann melden Sie sich per E-Mail an info@albato.de oder über unseren Anfrage-Assistenten. Ihre Anfrage ist kostenlos und unverbindlich.</p>
 <!-- /wp:paragraph -->
 <!-- wp:buttons {"className":"al-reveal","layout":{"type":"flex","justifyContent":"center"}} -->
 <div class="wp-block-buttons al-reveal">
 <!-- wp:button -->
-<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="#assistent">Assistent fragen</a></div>
+<div class="wp-block-button"><a class="wp-block-button__link wp-element-button" href="/kontakt/#formular" data-al-assistant>Anfrage starten</a></div>
 <!-- /wp:button -->
 <!-- wp:button {"className":"is-style-outline"} -->
 <div class="wp-block-button is-style-outline"><a class="wp-block-button__link wp-element-button" href="mailto:info@albato.de">E-Mail schreiben</a></div>
