@@ -94,3 +94,37 @@ add_action(
  */
 add_filter( 'comments_open', '__return_false', 20 );
 add_filter( 'pings_open', '__return_false', 20 );
+
+/**
+ * 301 redirects from the old site's URLs to the new pages (only when the URL is a 404).
+ */
+add_action(
+	'template_redirect',
+	function () {
+		if ( ! is_404() ) {
+			return;
+		}
+		$uri  = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		$path = trim( (string) wp_parse_url( $uri, PHP_URL_PATH ), '/' );
+		$map  = array(
+			'home'        => '/',
+			'services'    => '/leistungen/',
+			'contact'     => '/kontakt/',
+			'about'       => '/ueber-uns/',
+			'our-mission' => '/ueber-uns/',
+			'faq'         => '/zusammenarbeit/',
+			'pricing'     => '/zusammenarbeit/',
+			'reviews'     => '/projekte/',
+			'blog'        => '/insights/',
+			'shop'        => '/',
+			'cart'        => '/',
+			'checkout'    => '/',
+			'my-account'  => '/',
+		);
+		if ( isset( $map[ $path ] ) ) {
+			wp_safe_redirect( home_url( $map[ $path ] ), 301 );
+			exit;
+		}
+	},
+	1
+);
