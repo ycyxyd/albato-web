@@ -9,7 +9,7 @@ Stand: 18.10.2026.
 | Domain (Registrar) | wint.global | Nameserver-Wechsel nur dort |
 | DNS | Cloudflare (Zone angelegt, aktiv nach Nameserver-Wechsel) | vorher: ns1/ns2.org-ns.com |
 | Webserver, Mail, Datenbank | Plesk bei wint.global, IP 62.108.32.124 | nginx vor Apache, PHP 8.3 |
-| Code | GitHub `ycyxyd/albato-website` (privat) | Theme im Ordner `albato/` |
+| Code | GitHub `ycyxyd/albato-web` (privat) | Theme im Ordner `albato/` |
 
 ## DNS-Einträge in Cloudflare
 
@@ -41,13 +41,14 @@ Zonen-Einstellungen: SSL/TLS „Full (strict)“, Always Use HTTPS, mindestens T
 - WP Toolkit: alle Sicherheitsmaßnahmen angewendet, `wp-cron.php` durch Plesk-Aufgabe ersetzt, automatische Sicherheitsupdates für WordPress, Plugins und Themes.
 - Apache & nginx: nginx-Cache 10 Minuten für anonyme Besucher, ausgenommen `/wp-admin`, `/wp-login.php`, `/wp-json`, `/wp-cron.php`, `/xmlrpc.php`. Ablauf-Header 30 Tage für statische Dateien.
 - Zusätzliche Header: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (Kamera, Mikrofon, Standort, Zahlung, USB aus), `Content-Security-Policy: frame-ancestors 'self'`. HSTS kommt aus der Plesk-SSL-Einstellung.
+- Alte Shop-Software Zen Cart (2020) aus `httpdocs/zencart` nach `private/zencart` verschoben (nicht mehr öffentlich, kann gelöscht werden).
 - Backups: WP Toolkit legt Sicherungen in `~/wordpress-backups/` ab. Die geplanten Plesk-Backups des Hosters enthalten nur die Konfiguration, nicht Dateien und Datenbank.
 
 ## Deployment über Plesk Git
 
 1. Änderungen committen und nach GitHub pushen. CI prüft PHP und JavaScript.
-2. Plesk > albato.de > Git > `albato-website.git` > „Jetzt Pull ausführen“ und „Jetzt bereitstellen“.
-3. Plesk legt den Stand in `/private/albato-website` ab (nicht öffentlich) und kopiert danach `albato/` nach `httpdocs/wp-content/themes/albato/`.
+2. Plesk > albato.de > Git > `albato-web.git` > „Jetzt Pull ausführen“ und „Jetzt bereitstellen“.
+3. Plesk legt den Stand in `/private/albato-web` ab (nicht öffentlich) und kopiert danach `albato/` nach `httpdocs/wp-content/themes/albato/`.
 4. Vor größeren Änderungen zuerst staging (Theme-Zip hochladen) und ein Backup im WP Toolkit.
 
 Das Theme hat `Update URI: false`, damit WordPress es nie durch ein gleichnamiges Theme aus dem offiziellen Verzeichnis ersetzt.

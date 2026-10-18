@@ -14,7 +14,7 @@ Website von **Albato SoftIT** (Dortmund): WordPress-Block-Theme ohne Page-Builde
 
 1. Version in `albato/style.css` und `albato/functions.php` erhöhen, committen, pushen.
 2. Staging: Zip aus dem CI-Artefakt oder lokal (`zip -r albato-theme-X.Y.Z.zip albato -x "albato/.git*"`), Design > Themes > Hochladen > "Installiertes durch Hochgeladenes ersetzen".
-3. Live: Plesk > albato.de > Git > `albato-website.git` > "Jetzt Pull ausführen", dann "Jetzt bereitstellen" (Details in `docs/infrastruktur.md`).
+3. Live: Plesk > albato.de > Git > `albato-web.git` > "Jetzt Pull ausführen", dann "Jetzt bereitstellen" (Details in `docs/infrastruktur.md`).
 4. Vor größeren Änderungen ein Backup in Plesk (WP Toolkit > Sichern/Wiederherstellen).
 
 ## Einstellungen ohne Code
