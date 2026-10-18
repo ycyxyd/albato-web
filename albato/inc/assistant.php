@@ -493,7 +493,7 @@ function albato_ai_rest_web( WP_REST_Request $req ) {
 	if ( ! albato_inquiry_token_ok( (string) $req->get_param( 'token' ) ) ) {
 		return new WP_REST_Response( array( 'ok' => false, 'reply' => 'Bitte laden Sie die Seite neu und versuchen Sie es noch einmal.' ), 400 );
 	}
-	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$ip = albato_client_ip();
 	if ( ! albato_ai_rate_ok( 'web|' . $ip, 20 ) ) {
 		return new WP_REST_Response( array( 'ok' => false, 'reply' => 'Sie haben viele Fragen gestellt. Schreiben Sie uns gern direkt über das Kontaktformular https://albato.de/kontakt/.' ), 429 );
 	}

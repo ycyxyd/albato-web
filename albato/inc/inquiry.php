@@ -144,7 +144,7 @@ function albato_handle_inquiry( $in ) {
 	}
 
 	// Rate limit: 5 inquiries per hour per IP (only a hash is kept, for one hour).
-	$ip  = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	$ip  = albato_client_ip();
 	$key = 'albato_rl_' . md5( wp_hash( $ip ) );
 	$cnt = (int) get_transient( $key );
 	if ( $cnt >= 5 ) {

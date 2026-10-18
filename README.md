@@ -8,12 +8,13 @@ Website von **Albato SoftIT** (Dortmund): WordPress-Block-Theme ohne Page-Builde
 | `.github/workflows/ci.yml` | PHP- und JS-Prüfung, Versionsabgleich, Zip-Build als Artefakt; bei Tags `v*` als Release-Datei |
 | `docs/ki-assistent.md` | KI-Assistent (Website-Chat und Telegram): Einrichtung, Kosten, Sicherheit |
 | `docs/roadmap.md` | Nächste Schritte: Terminbuchung, WhatsApp-Bot, Telefon-Agent, E-Mail-Agent |
+| `docs/infrastruktur.md` | Cloudflare-DNS, Plesk-Einstellungen, Deployment über Plesk Git |
 
 ## Deployment
 
 1. Version in `albato/style.css` und `albato/functions.php` erhöhen, committen, pushen.
-2. Zip aus dem CI-Artefakt oder lokal: `zip -r albato-theme-X.Y.Z.zip albato -x "albato/.git*"`.
-3. Zuerst `staging.albato.de`, dann `albato.de`: Design > Themes > Hochladen > "Installiertes durch Hochgeladenes ersetzen".
+2. Staging: Zip aus dem CI-Artefakt oder lokal (`zip -r albato-theme-X.Y.Z.zip albato -x "albato/.git*"`), Design > Themes > Hochladen > "Installiertes durch Hochgeladenes ersetzen".
+3. Live: Plesk > albato.de > Git > `albato-website.git` > "Jetzt Pull ausführen", dann "Jetzt bereitstellen" (Details in `docs/infrastruktur.md`).
 4. Vor größeren Änderungen ein Backup in Plesk (WP Toolkit > Sichern/Wiederherstellen).
 
 ## Einstellungen ohne Code
