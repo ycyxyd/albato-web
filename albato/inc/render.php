@@ -349,33 +349,68 @@ function albato_product_block() {
 /**
  * Placeholder replaced per request with a signed timestamp (see inc/inquiry.php).
  */
-function albato_inquiry_form() {
-	$services = array();
-	foreach ( albato_services() as $s ) {
-		$services[] = $s['title'];
-	}
-	$services[] = 'Kurzberatung';
-	$services[] = 'Weiß ich noch nicht';
+function albato_inquiry_form( $lang = 'de' ) {
+	$l = array(
+		'de' => array(
+			'choose' => 'Bitte wählen', 'times' => array( 'Sofort', 'In 1 bis 3 Monaten', 'Später' ),
+			'message' => 'Worum geht es?', 'placeholder' => 'Beschreiben Sie kurz Ihr Vorhaben oder Ihre Frage.', 'service' => 'Welche Leistung passt am ehesten?', 'time' => 'Gewünschter Zeitraum',
+			'name' => 'Name', 'company' => 'Firma', 'email' => 'E-Mail', 'phone' => 'Telefon (optional)',
+			'consent' => 'Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert werden. Mehr dazu in der %s.', 'privacy' => 'Datenschutzerklärung',
+			'submit' => 'Anfrage senden', 'hint' => 'Kostenlos und unverbindlich',
+			'm_req' => 'Bitte füllen Sie die markierten Pflichtfelder aus.', 'm_ok' => 'Danke, Ihre Anfrage ist angekommen. Wir melden uns per E-Mail und vereinbaren einen Termin für die telefonische Beratung.', 'm_alt' => 'Alternativ erreichen Sie uns unter',
+		),
+		'en' => array(
+			'choose' => 'Please choose', 'times' => array( 'Immediately', 'In 1 to 3 months', 'Later' ),
+			'message' => 'What is it about?', 'placeholder' => 'Briefly describe your project or question.', 'service' => '', 'time' => 'Preferred start',
+			'name' => 'Name', 'company' => 'Company', 'email' => 'Email', 'phone' => 'Phone (optional)',
+			'consent' => 'I agree that my details are stored to process the enquiry. More in the %s (German).', 'privacy' => 'privacy policy',
+			'submit' => 'Send enquiry', 'hint' => 'Free and non-binding',
+			'm_req' => 'Please fill in the highlighted fields.', 'm_ok' => 'Thank you, your enquiry has arrived. We will reply by email.', 'm_alt' => 'Alternatively, write to',
+		),
+		'zh' => array(
+			'choose' => '请选择', 'times' => array( '立即', '1 到 3 个月内', '以后' ),
+			'message' => '您想咨询什么？', 'placeholder' => '请简要描述您的项目或问题。', 'service' => '', 'time' => '希望开始时间',
+			'name' => '姓名', 'company' => '公司', 'email' => '电子邮件', 'phone' => '电话（可选）',
+			'consent' => '我同意保存我的信息用于处理本次咨询。详见%s（德语）。', 'privacy' => '隐私政策',
+			'submit' => '发送咨询', 'hint' => '免费且无约束力',
+			'm_req' => '请填写标出的必填项。', 'm_ok' => '谢谢，我们已收到您的咨询，会通过电子邮件回复您。', 'm_alt' => '您也可以发邮件到',
+		),
+	);
+	$t = isset( $l[ $lang ] ) ? $l[ $lang ] : $l['de'];
 
-	$opts = '<option value="">Bitte wählen</option>';
-	foreach ( $services as $s ) {
-		$opts .= '<option>' . albato_e( $s ) . '</option>';
+	$times = '<option value="">' . esc_html( $t['choose'] ) . '</option>';
+	foreach ( $t['times'] as $tm ) {
+		$times .= '<option>' . esc_html( $tm ) . '</option>';
 	}
-	$times = '<option value="">Bitte wählen</option><option>Sofort</option><option>In 1 bis 3 Monaten</option><option>Später</option>';
 
-	$html  = '<form id="formular" class="al-form al-card" method="post" action="/wp-admin/admin-post.php" data-al-inquiry novalidate>';
-	$html .= '<input type="hidden" name="action" value="albato_anfrage"><input type="hidden" name="al_t" value="%%ALBATO_TOKEN%%">';
+	$html  = '<form id="formular" class="al-form al-card" method="post" action="/wp-admin/admin-post.php" data-al-inquiry novalidate';
+	$html .= ' data-lang="' . esc_attr( $lang ) . '" data-msg-required="' . esc_attr( $t['m_req'] ) . '" data-msg-ok="' . esc_attr( $t['m_ok'] ) . '" data-msg-alt="' . esc_attr( $t['m_alt'] ) . '">';
+	$html .= '<input type="hidden" name="action" value="albato_anfrage"><input type="hidden" name="al_t" value="%%ALBATO_TOKEN%%"><input type="hidden" name="lang" value="' . esc_attr( $lang ) . '">';
 	$html .= '<div class="al-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>';
 	$html .= '%%ALBATO_NOTICE%%';
-	$html .= '<div class="al-field al-field--full"><label for="al-message">Worum geht es? <span aria-hidden="true">*</span></label><textarea id="al-message" name="message" rows="5" required maxlength="4000" placeholder="Beschreiben Sie kurz Ihr Vorhaben oder Ihre Frage."></textarea></div>';
-	$html .= '<div class="al-field"><label for="al-service">Welche Leistung passt am ehesten?</label><select id="al-service" name="service">' . $opts . '</select></div>';
-	$html .= '<div class="al-field"><label for="al-time">Gewünschter Zeitraum</label><select id="al-time" name="timeframe">' . $times . '</select></div>';
-	$html .= '<div class="al-field"><label for="al-name">Name <span aria-hidden="true">*</span></label><input id="al-name" name="name" type="text" required maxlength="120" autocomplete="name"></div>';
-	$html .= '<div class="al-field"><label for="al-company">Firma</label><input id="al-company" name="company" type="text" maxlength="160" autocomplete="organization"></div>';
-	$html .= '<div class="al-field"><label for="al-email">E-Mail <span aria-hidden="true">*</span></label><input id="al-email" name="email" type="email" required maxlength="160" autocomplete="email"></div>';
-	$html .= '<div class="al-field"><label for="al-phone">Telefon (optional)</label><input id="al-phone" name="phone" type="tel" maxlength="60" autocomplete="tel"></div>';
-	$html .= '<div class="al-field al-field--full al-check"><input id="al-consent" name="consent" type="checkbox" value="1" required><label for="al-consent">Ich bin einverstanden, dass meine Angaben zur Bearbeitung der Anfrage gespeichert werden. Mehr dazu in der <a href="/datenschutz/">Datenschutzerklärung</a>. <span aria-hidden="true">*</span></label></div>';
-	$html .= '<div class="al-field al-field--full al-form__submit"><button class="al-btn" type="submit">Anfrage senden</button><span class="al-form__hint">Kostenlos und unverbindlich</span></div>';
+	$html .= '<div class="al-field al-field--full"><label for="al-message">' . esc_html( $t['message'] ) . ' <span aria-hidden="true">*</span></label><textarea id="al-message" name="message" rows="5" required maxlength="4000" placeholder="' . esc_attr( $t['placeholder'] ) . '"></textarea></div>';
+	if ( 'de' === $lang ) {
+		$services = array();
+		foreach ( albato_services() as $s ) {
+			$services[] = $s['title'];
+		}
+		$services[] = 'Kurzberatung';
+		$services[] = 'Weiß ich noch nicht';
+		$opts       = '<option value="">' . esc_html( $t['choose'] ) . '</option>';
+		foreach ( $services as $s ) {
+			$opts .= '<option>' . albato_e( $s ) . '</option>';
+		}
+		$html .= '<div class="al-field"><label for="al-service">' . esc_html( $t['service'] ) . '</label><select id="al-service" name="service">' . $opts . '</select></div>';
+	} else {
+		$html .= '<input type="hidden" name="service" value="Private KI">';
+	}
+	$html .= '<div class="al-field' . ( 'de' === $lang ? '' : ' al-field--full' ) . '"><label for="al-time">' . esc_html( $t['time'] ) . '</label><select id="al-time" name="timeframe">' . $times . '</select></div>';
+	$html .= '<div class="al-field"><label for="al-name">' . esc_html( $t['name'] ) . ' <span aria-hidden="true">*</span></label><input id="al-name" name="name" type="text" required maxlength="120" autocomplete="name"></div>';
+	$html .= '<div class="al-field"><label for="al-company">' . esc_html( $t['company'] ) . '</label><input id="al-company" name="company" type="text" maxlength="160" autocomplete="organization"></div>';
+	$html .= '<div class="al-field"><label for="al-email">' . esc_html( $t['email'] ) . ' <span aria-hidden="true">*</span></label><input id="al-email" name="email" type="email" required maxlength="160" autocomplete="email"></div>';
+	$html .= '<div class="al-field"><label for="al-phone">' . esc_html( $t['phone'] ) . '</label><input id="al-phone" name="phone" type="tel" maxlength="60" autocomplete="tel"></div>';
+	$html .= '<div class="al-field al-field--full al-check"><input id="al-consent" name="consent" type="checkbox" value="1" required><label for="al-consent">' . sprintf( esc_html( $t['consent'] ), '<a href="/datenschutz/">' . esc_html( $t['privacy'] ) . '</a>' ) . ' <span aria-hidden="true">*</span></label></div>';
+	$html .= '<div class="al-field al-field--full al-form__submit"><button class="al-btn" type="submit">' . esc_html( $t['submit'] ) . '</button><span class="al-form__hint">' . esc_html( $t['hint'] ) . '</span></div>';
 	$html .= '</form>';
 	return $html;
 }

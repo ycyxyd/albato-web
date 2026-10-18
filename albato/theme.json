@@ -112,6 +112,8 @@
   },
   "templateParts": [
     { "name": "header", "title": "Header", "area": "header" },
-    { "name": "footer", "title": "Footer", "area": "footer" }
+    { "name": "footer", "title": "Footer", "area": "footer" },
+    { "name": "header-intl", "title": "Header (EN/ZH)", "area": "header" },
+    { "name": "footer-intl", "title": "Footer (EN/ZH)", "area": "footer" }
   ]
 }

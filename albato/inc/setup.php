@@ -24,6 +24,8 @@ function albato_expected_pages() {
 		'kontakt'        => array( 'Kontakt', '' ),
 		'impressum'      => array( 'Impressum', '' ),
 		'datenschutz'    => array( 'Datenschutz', '' ),
+		'en'             => array( 'Private AI (English)', '' ),
+		'zh'             => array( '私有 AI（中文）', '' ),
 	);
 	foreach ( albato_services() as $slug => $s ) {
 		$pages[ $slug ] = array( wp_specialchars_decode( $s['title'] ), 'leistungen' );
@@ -77,9 +79,24 @@ add_action(
 			update_option( 'permalink_structure', '/%postname%/' );
 		}
 		if ( '' === (string) get_option( 'blogdescription' ) || 'Just another WordPress site' === get_option( 'blogdescription' ) ) {
-			update_option( 'blogdescription', 'KI-Agenten, Automatisierung und Software aus Dortmund' );
+			update_option( 'blogdescription', 'Private KI auf deutschen Servern, KI-Agenten und Software aus Dortmund' );
 		}
 		flush_rewrite_rules();
+	}
+);
+
+/**
+ * After a theme update: create pages that new versions expect (e.g. /leistungen/private-ki/, /en/, /zh/).
+ */
+add_action(
+	'admin_init',
+	function () {
+		if ( ALBATO_VERSION === get_option( 'albato_pages_version' ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		albato_ensure_pages();
+		flush_rewrite_rules();
+		update_option( 'albato_pages_version', ALBATO_VERSION, false );
 	}
 );
 

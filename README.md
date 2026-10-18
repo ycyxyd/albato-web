@@ -1,6 +1,6 @@
 # albato.de
 
-Website von **Albato SoftIT** (Dortmund): WordPress-Block-Theme ohne Page-Builder, serverseitig gerendert für Google und KI-Suche.
+Website von **Albato SoftIT** (Dortmund): WordPress-Block-Theme ohne Page-Builder, serverseitig gerendert für Google und KI-Suche. Hauptangebot Private KI, Landingpages auf Deutsch (/leistungen/private-ki/), Englisch (/en/) und Chinesisch (/zh/); Texte in `albato/inc/private-ki.php`.
 
 | Ordner | Inhalt |
 | --- | --- |

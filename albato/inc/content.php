@@ -38,6 +38,19 @@ function albato_icon( $name, $size = 28 ) {
 		'phone'      => '<path d="M6.5 3.5h3l1.5 4-2 1.3a10.5 10.5 0 0 0 6.2 6.2l1.3-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>',
 		'pin'        => '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>',
 		'arrow'      => '<path d="M5 12h14M13 6l6 6-6 6"/>',
+		'server'     => '<rect x="4" y="3.5" width="16" height="7" rx="2"/><rect x="4" y="13.5" width="16" height="7" rx="2"/><path d="M7.5 7h.01M7.5 17h.01M11 7h5.5M11 17h5.5"/>',
+		'shield'     => '<path d="M12 3l7.5 3v5.6c0 4.4-3.1 8.2-7.5 9.4-4.4-1.2-7.5-5-7.5-9.4V6z"/><rect x="9" y="11" width="6" height="4.5" rx="1"/><path d="M10.2 11V9.6a1.8 1.8 0 0 1 3.6 0V11"/>',
+		'sliders'    => '<path d="M5 4v16M12 4v16M19 4v16"/><circle cx="5" cy="9" r="2" fill="currentColor"/><circle cx="12" cy="15" r="2" fill="currentColor"/><circle cx="19" cy="7" r="2" fill="currentColor"/>',
+		'pulse'      => '<path d="M3 12h4l2.5-6 4 12 2.5-6H21"/>',
+		'bolt'       => '<path d="M13.5 3L5.5 13.5h6L10.5 21l8-10.5h-6z"/>',
+		'wrench'     => '<path d="M14.7 6.3a4 4 0 0 0-5.3 5.3L4 17l3 3 5.4-5.4a4 4 0 0 0 5.3-5.3l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+		'scale'      => '<path d="M12 4v16M7 20.5h10M5 7.5h14M5 7.5l-2.5 6a2.8 2.8 0 0 0 5 0zM19 7.5l-2.5 6a2.8 2.8 0 0 0 5 0z"/>',
+		'building'   => '<path d="M4.5 20.5V5.5l7-2v17M11.5 8.5l8 2.5v9.5M3 20.5h18M7.5 8h1M7.5 11.5h1M7.5 15h1M15 13h1M15 16.5h1"/>',
+		'people'     => '<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.9-3.3 3.2-5 6-5s5.1 1.7 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M15.8 14.6c2.3.2 4 1.8 4.7 4.4"/>',
+		'doc'        => '<path d="M6.5 3.5h7l4 4v13h-11z"/><path d="M13.5 3.5v4h4M9 12h6M9 15.5h6"/>',
+		'receipt'    => '<path d="M6 3.5h12v17l-2-1.3-2 1.3-2-1.3-2 1.3-2-1.3-2 1.3z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/>',
+		'check'      => '<path d="M5 12.5l4.2 4.2L19 7"/>',
+		'office'     => '<rect x="3.5" y="4" width="17" height="12" rx="2"/><path d="M8.5 20h7M12 16v4"/><path d="M8 9.5l2.5 2.5L16 7.5"/>',
 	);
 	if ( ! isset( $paths[ $name ] ) ) {
 		return '';
@@ -56,6 +69,20 @@ function albato_icon( $name, $size = 28 ) {
  */
 function albato_services() {
 	$s = array(
+		'private-ki'               => array(
+			'icon'     => 'shield',
+			'title'    => 'Private KI',
+			'short'    => 'Ihre eigene KI auf einem Server in Deutschland, in der Cloud oder lokal.',
+			'h1'       => 'Ihre eigene KI. Auf Ihrem Server in Deutschland.',
+			'intro'    => 'Wir richten eine KI ein, die nur Ihnen gehört, und betreiben sie auf einem eigenen Server in Deutschland, in der Cloud oder bei Ihnen vor Ort.',
+			'lists'    => array(),
+			'notes'    => array(),
+			'ref'      => 'Die KI-Plattform SteuerAssist läuft mit selbst betriebenen Modellen auf eigener Infrastruktur.',
+			'tech'     => array( 'Llama', 'Mistral', 'Qwen', 'DeepSeek', 'Ollama', 'vLLM', 'Open WebUI', 'RAG', 'Docker' ),
+			'faq'      => array(),
+			'cta'      => 'Bereit für Ihre eigene KI?',
+			'seo'      => array( 'Private KI auf eigenem Server in Deutschland', 'Ihre eigene KI für kleine Unternehmen, Mittelstand und Einrichtungen. Maßgeschneidert, auf einem Server in Deutschland, in der Cloud oder lokal. Daten bleiben bei Ihnen.' ),
+		),
 		'ki-agenten-chatbots'      => array(
 			'icon'     => 'agent',
 			'title'    => 'KI-Agenten & Chatbots',
@@ -236,10 +263,10 @@ function albato_services() {
 		),
 		'cloud-devops'             => array(
 			'icon'     => 'cloud',
-			'title'    => 'Cloud, DevOps & Private KI',
-			'short'    => 'AWS, Azure, Google Cloud oder Ihre eigenen Server, auf Wunsch mit lokaler KI.',
-			'h1'       => 'Cloud-Infrastruktur und KI auf eigenen Servern',
-			'intro'    => 'Wir planen, migrieren und betreiben Ihre Systeme auf AWS, Azure, Google Cloud oder Ihrer eigenen Infrastruktur. Mit Private KI laufen Sprachmodelle dort, wo Ihre Daten liegen.',
+			'title'    => 'Cloud & DevOps',
+			'short'    => 'AWS, Azure, Google Cloud oder Ihre eigenen Server, sicher aufgebaut und betrieben.',
+			'h1'       => 'Cloud-Infrastruktur, DevOps und Betrieb',
+			'intro'    => 'Wir planen, migrieren und betreiben Ihre Systeme auf AWS, Azure, Google Cloud oder Ihrer eigenen Infrastruktur. Die passende Grundlage für Ihre Anwendungen und Ihre eigene KI.',
 			'lists'    => array(
 				array(
 					'title' => 'Leistungen',
@@ -249,19 +276,20 @@ function albato_services() {
 						'CI/CD-Pipelines',
 						'Kubernetes und Container',
 						'Monitoring mit Prometheus und Grafana',
-						'Lokale LLM-Server mit Ollama',
+						'GPU-Server für KI-Modelle',
 						'LLMOps',
 					),
 				),
 			),
 			'notes'    => array(),
 			'ref'      => 'AWS-Architektur für ein Versicherungsportal und die selbst betriebene KI-Infrastruktur von SteuerAssist.',
-			'tech'     => array( 'AWS', 'Azure', 'Google Cloud', 'Terraform', 'Kubernetes', 'Docker', 'Prometheus', 'Grafana', 'Ollama' ),
+			'tech'     => array( 'AWS', 'Azure', 'Google Cloud', 'Terraform', 'Kubernetes', 'Docker', 'Prometheus', 'Grafana' ),
 			'faq'      => array(
 				array( 'Welche Cloud passt zu uns?', 'Das hängt von Datenlage, bestehenden Verträgen und Compliance ab. Wir empfehlen herstellerneutral.' ),
+				array( 'Kann unsere KI auch in der Cloud laufen?', 'Ja. Für Private KI nutzen wir dedizierte Server in deutschen Rechenzentren oder Ihre eigene Hardware. Mehr dazu auf der Seite Private KI.' ),
 			),
-			'cta'      => 'Wo sollen Ihre Systeme und Ihre KI laufen?',
-			'seo'      => array( 'Cloud, DevOps & Private KI', 'Cloud-Architektur, Migration und Betrieb auf AWS, Azure und Google Cloud. Private KI mit lokalen Sprachmodellen auf Ihren eigenen Servern.' ),
+			'cta'      => 'Wo sollen Ihre Systeme laufen?',
+			'seo'      => array( 'Cloud & DevOps', 'Cloud-Architektur, Migration und Betrieb auf AWS, Azure und Google Cloud. Infrastructure as Code, CI/CD, Kubernetes und Monitoring.' ),
 		),
 	);
 	return apply_filters( 'albato_services', $s );
@@ -274,7 +302,9 @@ function albato_services() {
  */
 function albato_page_meta() {
 	$meta = array(
-		'__front'       => array( 'Albato SoftIT | KI-Agenten, Automatisierung und Software', 'KI-Agenten, Chatbots, Workflow-Automatisierung und Softwareplattformen aus Dortmund. Konzernerfahrung aus 20+ Projekten, umgesetzt mit moderner KI.' ),
+		'__front'       => array( 'Albato SoftIT | Private KI auf deutschen Servern, KI-Agenten und Software', 'Ihre eigene KI auf einem Server in Deutschland, in der Cloud oder lokal. Für kleine Unternehmen, Mittelstand und Einrichtungen. Dazu KI-Agenten, Automatisierung und Software aus Dortmund.' ),
+		'en'            => array( 'Private AI on your own server in Germany | Albato SoftIT', 'Your own AI for small businesses, SMEs and organisations. Tailored to your processes, hosted on a dedicated server in Germany, in the cloud or on-premises.' ),
+		'zh'            => array( '德国专属服务器上的私有 AI | Albato SoftIT', '为小企业、中小企业和机构量身定制自己的 AI，部署在德国的专属服务器上，云端或本地均可。数据留在德国，包含运行和维护。' ),
 		'leistungen'    => array( 'Leistungen für KI, Automatisierung und Software | Albato SoftIT', 'KI-Agenten, Workflow-Automatisierung, KI-Avatare, Content-Automation, KI-Sichtbarkeit, Softwareentwicklung und Cloud. Alle Leistungen von Albato SoftIT.' ),
 		'zusammenarbeit' => array( 'Zusammenarbeit: Kurzberatung bis Team-Projekt | Albato SoftIT', 'Kurzberatung, KI-Potenzialanalyse, Festpreisprojekt, Experte im Team, Team-Projekt oder KI-Betrieb. Enterprise-Qualität zu fairen Konditionen, remote im DACH-Raum.' ),
 		'projekte'      => array( 'Projekte und Referenzen | Albato SoftIT', 'Ausgewählte Projekte für Versicherer, Behörden, Gesundheitswesen und Handel sowie unser eigenes KI-Produkt SteuerAssist.' ),

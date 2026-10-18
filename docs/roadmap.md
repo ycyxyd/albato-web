@@ -6,13 +6,14 @@ Stand: 11.10.2026. Reihenfolge nach Nutzen und Kosten. Grundsatz: erst kostenlos
 
 - Website (Theme 0.3.x), Anfragen an info@albato.de, Cookie-Banner (CookieYes), Schnellkontakt WhatsApp
 - KI-Assistent im Website-Chat und als Telegram-Bot (gratis über Cloudflare Workers AI), siehe `ki-assistent.md`
+- 0.4.0: altes Albato-Logo als SVG zurück, Private KI als Hauptangebot (Startseite, /leistungen/private-ki/), Landingpages /en/ und /zh/ mit Sprachumschalter, llms.txt
 
 ## Als Nächstes (kostenlos)
 
 1. **Cloudflare- und Telegram-Token eintragen**, Assistent testen, Telegram verbinden (Dong).
 2. **Online-Terminbuchung** für das Erstgespräch: freies WordPress-Plugin auf dem eigenen Server (z. B. Easy Appointments, GPL) oder Cal.com (Open Source). Danach kann der Assistent auf den Buchungslink verweisen.
 3. **Google Search Console und Bing Webmaster Tools** verifizieren (Dong, eigene Konten).
-4. **Englische Version** der Website.
+4. **Weitere Seiten auf Englisch und Chinesisch** (bisher nur die Private-KI-Landingpages /en/ und /zh/). Original-Logo als Vektordatei (AI/SVG/PDF) einsetzen, falls vorhanden.
 5. **Datenschutzerklärung juristisch prüfen** lassen, AV-Vertrag mit wint.global ablegen.
 
 ## Später (mit laufenden Kosten)

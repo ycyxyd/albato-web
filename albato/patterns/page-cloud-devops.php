@@ -1,6 +1,6 @@
 <?php
 /**
- * Title: Seite Cloud, DevOps und Private KI
+ * Title: Seite Cloud & DevOps
  * Slug: albato/page-cloud-devops
  * Categories: albato
  * Inserter: false

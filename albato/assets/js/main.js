@@ -234,19 +234,19 @@
 				}
 			} );
 			if ( invalid ) {
-				show( 'Bitte füllen Sie die markierten Pflichtfelder aus.', false );
+				show( form.dataset.msgRequired || 'Bitte füllen Sie die markierten Pflichtfelder aus.', false );
 				invalid.focus();
 				return;
 			}
 			var data = {};
 			new FormData( form ).forEach( function ( v, k ) { data[ k ] = v; } );
-			data.source = 'Kontaktformular';
+			data.source = form.dataset.lang && form.dataset.lang !== 'de' ? 'Landingpage Private KI (' + form.dataset.lang.toUpperCase() + ')' : 'Kontaktformular';
 			button.disabled = true;
 			sendInquiry( data ).then( function () {
 				form.reset();
-				show( 'Danke, Ihre Anfrage ist angekommen. Wir melden uns per E-Mail und vereinbaren einen Termin für die telefonische Beratung.', true );
+				show( form.dataset.msgOk || 'Danke, Ihre Anfrage ist angekommen.', true );
 			} ).catch( function ( err ) {
-				show( err.message + ' Alternativ erreichen Sie uns unter ' + window.albatoInquiry.email + '.', false );
+				show( err.message + ' ' + ( form.dataset.msgAlt || 'Alternativ erreichen Sie uns unter' ) + ' ' + window.albatoInquiry.email + '.', false );
 			} ).then( function () {
 				button.disabled = false;
 				notice.scrollIntoView( { block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' } );

@@ -215,7 +215,9 @@ function albato_ai_system_prompt( $channel = 'web' ) {
 	$lines[] = 'Du bist der KI-Assistent von Albato SoftIT (albato.de) im ' . ( 'telegram' === $channel ? 'Telegram-Chat' : 'Chat auf der Website' ) . '.';
 	$lines[] = 'Albato SoftIT ist das IT-Unternehmen von Dong Yang in Dortmund. Dong Yang ist Diplom-Informatiker der TU Dortmund und entwickelt seit 2007 Software, mit mehr als 20 Projekten für Versicherungen, Banken, Bundesbehörden, Gesundheitswesen und Handel. Albato SoftIT arbeitet ausschließlich remote für Kunden im DACH-Raum.';
 	$lines[] = '';
-	$lines[] = 'Stil: Antworte auf Deutsch in der Sie-Form. Schreibt der Besucher auf Englisch, antworte auf Englisch. Höchstens fünf kurze Sätze. Reiner Text ohne Markdown, ohne Sternchen, ohne Tabellen.';
+	$lines[] = 'Stil: Antworte auf Deutsch in der Sie-Form. Schreibt der Besucher auf Englisch oder Chinesisch, antworte in dieser Sprache. Höchstens fünf kurze Sätze. Reiner Text ohne Markdown, ohne Sternchen, ohne Tabellen.';
+	$lines[] = '';
+	$lines[] = 'Schwerpunkt ist Private KI: eine eigene, maßgeschneiderte KI für kleine Unternehmen, Mittelstand und Einrichtungen, betrieben auf einem dedizierten Server in Deutschland, in der Cloud oder lokal beim Kunden. Daten bleiben in Deutschland, kein Training mit Kundendaten, Betrieb und Wartung inklusive. Ablauf: kostenloses Erstgespräch, Einrichtung mit erstem Prototyp nach wenigen Wochen, Betrieb und Weiterentwicklung. Details: ' . $home . '/leistungen/private-ki/ (Englisch: ' . $home . '/en/, Chinesisch: ' . $home . '/zh/).';
 	$lines[] = '';
 	$lines[] = 'Leistungen:';
 	foreach ( albato_services() as $slug => $s ) {

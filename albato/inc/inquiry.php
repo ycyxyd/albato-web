@@ -95,17 +95,34 @@ add_filter(
 );
 
 /**
+ * Error messages in the visitor's language.
+ *
+ * @param string $key  Message key.
+ * @param string $lang de|en|zh.
+ */
+function albato_inquiry_msg( $key, $lang ) {
+	$m = array(
+		'token'   => array( 'de' => 'Bitte laden Sie die Seite neu und senden Sie die Anfrage noch einmal.', 'en' => 'Please reload the page and send the enquiry again.', 'zh' => '请刷新页面后重新发送。' ),
+		'fields'  => array( 'de' => 'Bitte füllen Sie Name, E-Mail und Ihre Nachricht aus.', 'en' => 'Please enter your name, email and message.', 'zh' => '请填写姓名、电子邮件和留言。' ),
+		'consent' => array( 'de' => 'Bitte bestätigen Sie die Einwilligung zur Speicherung Ihrer Angaben.', 'en' => 'Please confirm your consent to storing your details.', 'zh' => '请勾选同意保存您的信息。' ),
+		'rate'    => array( 'de' => 'Zu viele Anfragen in kurzer Zeit. Bitte schreiben Sie uns direkt per E-Mail.', 'en' => 'Too many enquiries in a short time. Please email us directly.', 'zh' => '短时间内提交次数过多，请直接发邮件给我们。' ),
+	);
+	return isset( $m[ $key ][ $lang ] ) ? $m[ $key ][ $lang ] : $m[ $key ]['de'];
+}
+
+/**
  * Process one inquiry.
  *
  * @param array $in Raw input.
  * @return true|WP_Error
  */
 function albato_handle_inquiry( $in ) {
+	$lang = isset( $in['lang'] ) && in_array( $in['lang'], array( 'de', 'en', 'zh' ), true ) ? $in['lang'] : 'de';
 	if ( ! empty( $in['website'] ) ) {
 		return true; // Honeypot filled: pretend success, store nothing.
 	}
 	if ( ! albato_inquiry_token_ok( isset( $in['al_t'] ) ? $in['al_t'] : '' ) ) {
-		return new WP_Error( 'albato_token', 'Bitte laden Sie die Seite neu und senden Sie die Anfrage noch einmal.' );
+		return new WP_Error( 'albato_token', albato_inquiry_msg( 'token', $lang ) );
 	}
 
 	$f = array();
@@ -117,10 +134,10 @@ function albato_handle_inquiry( $in ) {
 	$consent      = ! empty( $in['consent'] );
 
 	if ( '' === $f['name'] || '' === $f['message'] || ! is_email( $f['email'] ) ) {
-		return new WP_Error( 'albato_fields', 'Bitte füllen Sie Name, E-Mail und Ihre Nachricht aus.' );
+		return new WP_Error( 'albato_fields', albato_inquiry_msg( 'fields', $lang ) );
 	}
 	if ( ! $consent ) {
-		return new WP_Error( 'albato_consent', 'Bitte bestätigen Sie die Einwilligung zur Speicherung Ihrer Angaben.' );
+		return new WP_Error( 'albato_consent', albato_inquiry_msg( 'consent', $lang ) );
 	}
 	foreach ( array( 'name' => 120, 'company' => 160, 'email' => 160, 'phone' => 60, 'service' => 80, 'timeframe' => 40, 'message' => 4000 ) as $k => $max ) {
 		$f[ $k ] = mb_substr( $f[ $k ], 0, $max );
@@ -131,7 +148,7 @@ function albato_handle_inquiry( $in ) {
 	$key = 'albato_rl_' . md5( wp_hash( $ip ) );
 	$cnt = (int) get_transient( $key );
 	if ( $cnt >= 5 ) {
-		return new WP_Error( 'albato_rate', 'Zu viele Anfragen in kurzer Zeit. Bitte schreiben Sie uns direkt per E-Mail.' );
+		return new WP_Error( 'albato_rate', albato_inquiry_msg( 'rate', $lang ) );
 	}
 	set_transient( $key, $cnt + 1, HOUR_IN_SECONDS );
 
@@ -143,6 +160,7 @@ function albato_handle_inquiry( $in ) {
 		'Leistung: ' . ( $f['service'] ? $f['service'] : '-' ),
 		'Zeitraum: ' . ( $f['timeframe'] ? $f['timeframe'] : '-' ),
 		'Quelle: ' . ( ! empty( $in['source'] ) ? sanitize_text_field( wp_unslash( $in['source'] ) ) : 'Kontaktformular' ),
+		'Sprache: ' . strtoupper( $lang ),
 		'Einwilligung zur Speicherung: ja (' . wp_date( 'd.m.Y H:i' ) . ')',
 		'',
 		$f['message'],
@@ -205,7 +223,8 @@ add_action(
 function albato_inquiry_post_fallback() {
 	// phpcs:ignore WordPress.Security.NonceVerification.Missing -- public form, protected by signed token.
 	$res  = albato_handle_inquiry( $_POST );
-	$back = home_url( '/kontakt/' );
+	$lang = isset( $_POST['lang'] ) ? sanitize_key( wp_unslash( $_POST['lang'] ) ) : 'de';
+	$back = home_url( in_array( $lang, array( 'en', 'zh' ), true ) ? '/' . $lang . '/' : '/kontakt/' );
 	$url  = is_wp_error( $res ) ? add_query_arg( 'anfrage', 'fehler', $back ) : add_query_arg( 'anfrage', 'ok', $back );
 	wp_safe_redirect( $url . '#formular' );
 	exit;

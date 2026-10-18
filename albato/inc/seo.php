@@ -49,7 +49,7 @@ add_action(
 		}
 		printf( '<meta property="og:type" content="%s">' . "\n", is_singular( 'post' ) ? 'article' : 'website' );
 		printf( '<meta property="og:site_name" content="%s">' . "\n", 'Albato SoftIT' );
-		printf( '<meta property="og:locale" content="%s">' . "\n", 'de_DE' );
+		printf( '<meta property="og:locale" content="%s">' . "\n", esc_attr( albato_languages()[ albato_lang() ]['og'] ) );
 		printf( '<meta property="og:title" content="%s">' . "\n", esc_attr( $title ) );
 		if ( $desc ) {
 			printf( '<meta property="og:description" content="%s">' . "\n", esc_attr( $desc ) );
@@ -127,4 +127,50 @@ add_action(
 		}
 	},
 	1
+);
+
+/**
+ * /llms.txt: short site summary for AI search and assistants.
+ */
+add_action(
+	'parse_request',
+	function ( $wp ) {
+		if ( 'llms.txt' !== $wp->request ) {
+			return;
+		}
+		$home  = untrailingslashit( home_url() );
+		$lines = array(
+			'# Albato SoftIT',
+			'',
+			'> IT-Unternehmen von Dong Yang (Diplom-Informatiker, TU Dortmund) in Dortmund. Schwerpunkt Private KI: eine eigene, maßgeschneiderte KI für kleine Unternehmen, Mittelstand und Einrichtungen auf einem dedizierten Server in Deutschland, in der Cloud oder lokal. Dazu KI-Agenten, Automatisierung und Softwareentwicklung. Remote im DACH-Raum, auf Deutsch, Englisch und Chinesisch.',
+			'',
+			'## Private KI',
+			'- [Private KI (Deutsch)](' . $home . '/leistungen/private-ki/)',
+			'- [Private AI (English)](' . $home . '/en/)',
+			'- [私有 AI（中文）](' . $home . '/zh/)',
+			'',
+			'## Leistungen',
+		);
+		foreach ( albato_services() as $slug => $s ) {
+			if ( 'private-ki' === $slug ) {
+				continue;
+			}
+			$lines[] = '- [' . wp_specialchars_decode( $s['title'] ) . '](' . $home . '/leistungen/' . $slug . '/): ' . $s['short'];
+		}
+		$lines = array_merge(
+			$lines,
+			array(
+				'',
+				'## Unternehmen',
+				'- [Zusammenarbeit](' . $home . '/zusammenarbeit/)',
+				'- [Projekte](' . $home . '/projekte/)',
+				'- [Über uns](' . $home . '/ueber-uns/)',
+				'- [Kontakt](' . $home . '/kontakt/): ' . albato_contact_email(),
+			)
+		);
+		header( 'Content-Type: text/plain; charset=utf-8' );
+		header( 'X-Robots-Tag: noindex' );
+		echo implode( "\n", $lines ) . "\n"; // phpcs:ignore WordPress.Security.EscapeOutput -- plain text.
+		exit;
+	}
 );

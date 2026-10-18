@@ -110,6 +110,7 @@ add_action(
 			'alumniOf'  => 'Technische Universität Dortmund',
 			'image'     => get_template_directory_uri() . '/assets/img/dong-yang.jpg',
 			'sameAs'    => $b['same_as'],
+			'knowsLanguage' => array( 'de', 'en', 'zh' ),
 		);
 
 		$graph[] = array(
@@ -130,13 +131,13 @@ add_action(
 				'name'       => isset( $meta[ $slug ] ) ? $meta[ $slug ][0] : wp_get_document_title(),
 				'isPartOf'   => array( '@id' => $home . '#website' ),
 				'about'      => array( '@id' => $home . '#organization' ),
-				'inLanguage' => 'de-DE',
+				'inLanguage' => albato_languages()[ albato_lang() ]['html'],
 			);
 		}
 
 		// Breadcrumbs.
 		if ( $url && ! is_front_page() && is_page() ) {
-			$items   = array( array( 'Startseite', $home ) );
+			$items   = array( array( array( 'de' => 'Startseite', 'en' => 'Home', 'zh' => '首页' )[ albato_lang() ], $home ) );
 			$post_id = get_queried_object_id();
 			foreach ( array_reverse( get_post_ancestors( $post_id ) ) as $anc ) {
 				$items[] = array( get_the_title( $anc ), get_permalink( $anc ) );
@@ -158,8 +159,21 @@ add_action(
 			);
 		}
 
-		// Service page: Service + FAQPage.
-		if ( isset( $svc[ $slug ] ) ) {
+		// Service page: Service + FAQPage. Private KI uses its own texts (also for /en/ and /zh/).
+		if ( 'en' === $slug || 'zh' === $slug ) {
+			$pk      = albato_pk_text( $slug );
+			$graph[] = array(
+				'@type'       => 'Service',
+				'@id'         => $url . '#service',
+				'name'        => 'en' === $slug ? 'Private AI' : '私有 AI',
+				'description' => $pk['lead'],
+				'serviceType' => 'Private AI',
+				'provider'    => array( '@id' => $home . '#organization' ),
+				'areaServed'  => array( 'DE', 'AT', 'CH' ),
+				'url'         => $url,
+			);
+			$faq     = $pk['faq'];
+		} elseif ( isset( $svc[ $slug ] ) ) {
 			$s       = $svc[ $slug ];
 			$graph[] = array(
 				'@type'       => 'Service',
@@ -171,7 +185,7 @@ add_action(
 				'areaServed'  => array( 'DE', 'AT', 'CH' ),
 				'url'         => $url,
 			);
-			$faq = $s['faq'];
+			$faq = 'private-ki' === $slug ? albato_pk_text( 'de' )['faq'] : $s['faq'];
 		} elseif ( 'zusammenarbeit' === $slug ) {
 			$faq = albato_collab_faq();
 		}
