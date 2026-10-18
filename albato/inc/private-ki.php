@@ -364,12 +364,12 @@ function albato_pk_sections( $lang = 'de', $context = 'page' ) {
 	$who  = albato_pk_heading( $t['who_eye'], $t['who_h2'] ) . albato_pk_cards( $t['who'], 'who' );
 	if ( 'home' === $context ) {
 		$who .= '<p class="alignwide al-pk-more"><a class="al-btn al-btn--ghost" href="/leistungen/private-ki/">' . esc_html( $t['home_more'] ) . ' →</a></p>';
-		return $out . albato_section( $who, 'al-section al-section--alt al-pk-who' );
+		return $out . albato_section( $who, 'al-section al-section--alt al-pk-who', 'zielgruppen' );
 	}
-	$out .= albato_section( $who, 'al-section al-section--alt al-pk-who' );
+	$out .= albato_section( $who, 'al-section al-section--alt al-pk-who', 'zielgruppen' );
 
 	// Options.
-	$out .= albato_section( albato_pk_heading( $t['opt_eye'], $t['opt_h2'] ) . albato_pk_cards( $t['opt'], 'opt' ), 'al-section al-pk-opt' );
+	$out .= albato_section( albato_pk_heading( $t['opt_eye'], $t['opt_h2'] ) . albato_pk_cards( $t['opt'], 'opt' ), 'al-section al-pk-opt', 'optionen' );
 
 	// How.
 	$out .= albato_section( albato_pk_heading( $t['how_eye'], $t['how_h2'] ) . albato_steps_html( $t['how'] ), 'al-section al-section--alt', 'ablauf' );
@@ -386,11 +386,11 @@ function albato_pk_sections( $lang = 'de', $context = 'page' ) {
 	// About (landing pages only).
 	if ( 'landing' === $context && $t['about'] ) {
 		$about = '<div class="alignwide al-pk-about al-reveal"><img src="' . esc_url( get_template_directory_uri() . '/assets/img/dong-yang.jpg' ) . '" alt="Dong Yang" width="160" height="160" loading="lazy"><div><h2>' . esc_html( $t['about_h2'] ) . '</h2><p>' . esc_html( $t['about'] ) . '</p></div></div>';
-		$out  .= albato_section( $about, 'al-section al-section--alt' );
+		$out  .= albato_section( $about, 'al-section al-section--alt', 'ueber-uns' );
 	}
 
 	// FAQ.
-	$out .= albato_section( albato_pk_heading( 'FAQ', $t['faq_h2'] ) . albato_faq( $t['faq'] ), 'al-section' );
+	$out .= albato_section( albato_pk_heading( 'FAQ', $t['faq_h2'] ) . albato_faq( $t['faq'] ), 'al-section', 'faq' );
 
 	// Contact.
 	if ( 'landing' === $context ) {
@@ -418,6 +418,43 @@ function albato_pk_cta( $lang = 'de' ) {
 	$html .= '<div class="al-actions">' . albato_button( $t['cta_main'], $main ) . albato_button( $t['cta_mail'], 'mailto:' . $email, 'ghost' ) . '</div>';
 	$html .= '</div>';
 	return albato_section( $html, 'al-section al-section--cta' );
+}
+
+/**
+ * In-page menu for the English and Chinese landing pages.
+ *
+ * @param string $lang Language (en|zh).
+ * @return string HTML.
+ */
+function albato_pk_menu( $lang ) {
+	$items = array(
+		'en' => array(
+			'vorteile'    => 'Benefits',
+			'zielgruppen' => 'Who it is for',
+			'optionen'    => 'Options',
+			'ablauf'      => 'How it works',
+			'ueber-uns'   => 'About us',
+			'faq'         => 'FAQ',
+		),
+		'zh' => array(
+			'vorteile'    => '优势',
+			'zielgruppen' => '适用对象',
+			'optionen'    => '部署方式',
+			'ablauf'      => '合作流程',
+			'ueber-uns'   => '关于我们',
+			'faq'         => '常见问题',
+		),
+	);
+	if ( empty( $items[ $lang ] ) ) {
+		return '';
+	}
+	$label = 'zh' === $lang ? '页面导航' : 'Page navigation';
+	$html  = '<nav class="al-pagenav" aria-label="' . esc_attr( $label ) . '"><ul>';
+	foreach ( $items[ $lang ] as $id => $text ) {
+		$html .= '<li><a href="#' . esc_attr( $id ) . '">' . esc_html( $text ) . '</a></li>';
+	}
+	$html .= '</ul></nav>';
+	return $html;
 }
 
 /**

@@ -468,3 +468,55 @@ function albato_projects_accordion() {
 	$html .= '</div></div>';
 	return $html;
 }
+
+/* ------------------------------------------------------------------------
+ * Main menu: mark the link of the current page (or section).
+ * --------------------------------------------------------------------- */
+
+/**
+ * Does the menu URL belong to the current request path?
+ *
+ * /leistungen/ is current on all service pages except Private KI,
+ * which has its own menu item.
+ *
+ * @param string $url  Menu link URL (relative or absolute).
+ * @param string $path Current request path.
+ * @return bool
+ */
+function albato_nav_is_current( $url, $path ) {
+	$target = (string) wp_parse_url( $url, PHP_URL_PATH );
+	if ( '' === $target || '/' === $target ) {
+		return false;
+	}
+	$target = trailingslashit( $target );
+	$path   = trailingslashit( $path );
+	$pk     = '/leistungen/private-ki/';
+	if ( '/leistungen/' === $target && 0 === strpos( $path, $pk ) ) {
+		return false;
+	}
+	return 0 === strpos( $path, $target );
+}
+
+add_filter(
+	'render_block_core/navigation-link',
+	function ( $html, $block ) {
+		$url = isset( $block['attrs']['url'] ) ? (string) $block['attrs']['url'] : '';
+		if ( '' === $url || is_admin() ) {
+			return $html;
+		}
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ) : '/';
+		if ( ! albato_nav_is_current( $url, $path ) ) {
+			return $html;
+		}
+		$p = new WP_HTML_Tag_Processor( $html );
+		if ( $p->next_tag( 'li' ) ) {
+			$p->add_class( 'is-current' );
+		}
+		if ( $p->next_tag( 'a' ) ) {
+			$p->set_attribute( 'aria-current', 'page' );
+		}
+		return $p->get_updated_html();
+	},
+	10,
+	2
+);

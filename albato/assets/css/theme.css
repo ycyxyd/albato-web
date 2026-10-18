@@ -603,8 +603,30 @@ h1, h2, h3 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 	.al-header .wp-block-navigation { order: 3; }
 	.al-header .al-lang a { min-width: 30px; padding: 0 6px; }
 }
-.al-header .al-nav-pk a { color: var(--al-accent) !important; }
 .al-footer__lang a { color: #8D96A6; }
+
+/* Current page in the main menu (set in inc/render.php) */
+.al-header .wp-block-navigation-item.is-current > a { color: var(--al-text); }
+@media (min-width: 601px) {
+	.al-header .wp-block-navigation-item > a { position: relative; }
+	.al-header .wp-block-navigation-item.is-current > a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 2px; border-radius: 2px; background: var(--al-accent); }
+}
+.al-header .wp-block-navigation__responsive-container.is-menu-open .wp-block-navigation-item.is-current a { color: var(--al-accent); }
+
+/* In-page menu on the English and Chinese pages */
+.al-pagenav ul { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 4px 24px; }
+.al-pagenav a { position: relative; display: inline-block; padding: 6px 0; color: var(--al-muted); font-size: 15px; text-decoration: none; white-space: nowrap; }
+.al-pagenav a:hover { color: var(--al-text); }
+.al-pagenav a[aria-current] { color: var(--al-text); }
+.al-pagenav a[aria-current]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 2px; border-radius: 2px; background: var(--al-accent); }
+@media (max-width: 900px) {
+	.al-header--intl .al-header__row { flex-wrap: wrap; row-gap: 6px; }
+	.al-header--intl .al-pagenav { order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+	.al-header--intl .al-pagenav::-webkit-scrollbar { display: none; }
+	.al-header--intl .al-pagenav ul { gap: 4px 20px; padding: 0 32px 6px 0; }
+}
+.al-section[id] { scroll-margin-top: 96px; }
+@media (max-width: 900px) { .al-section[id] { scroll-margin-top: 128px; } }
 
 /* International header and footer */
 .al-header__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }

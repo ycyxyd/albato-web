@@ -578,6 +578,41 @@
 		} );
 	}
 
+	/* In-page menu (English and Chinese pages): highlight the section in view. */
+	function initPageNav() {
+		var links = Array.prototype.slice.call( document.querySelectorAll( '.al-pagenav a[href^="#"]' ) );
+		if ( ! links.length || ! ( 'IntersectionObserver' in window ) ) {
+			return;
+		}
+		var byId = {};
+		var sections = [];
+		links.forEach( function ( a ) {
+			var el = document.getElementById( a.getAttribute( 'href' ).slice( 1 ) );
+			if ( el ) {
+				byId[ el.id ] = a;
+				sections.push( el );
+			}
+		} );
+		function mark( id ) {
+			links.forEach( function ( a ) { a.removeAttribute( 'aria-current' ); } );
+			if ( id && byId[ id ] ) {
+				byId[ id ].setAttribute( 'aria-current', 'true' );
+				var nav = byId[ id ].closest( '.al-pagenav' );
+				if ( nav && nav.scrollWidth > nav.clientWidth ) {
+					nav.scrollTo( { left: byId[ id ].offsetLeft - 16, behavior: 'smooth' } );
+				}
+			}
+		}
+		var visible = {};
+		var io = new IntersectionObserver( function ( entries ) {
+			entries.forEach( function ( e ) { visible[ e.target.id ] = e.isIntersecting; } );
+			var current = '';
+			sections.forEach( function ( el ) { if ( visible[ el.id ] && ! current ) { current = el.id; } } );
+			mark( current );
+		}, { rootMargin: '-35% 0px -55% 0px' } );
+		sections.forEach( function ( el ) { io.observe( el ); } );
+	}
+
 	function ready( fn ) {
 		if ( document.readyState !== 'loading' ) {
 			fn();
@@ -595,6 +630,7 @@
 		initDetails();
 		initProjects();
 		initQuickContact();
+		initPageNav();
 		revealFallback();
 	} );
 }() );

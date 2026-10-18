@@ -17,6 +17,7 @@ $albato_home = albato_languages()[ $albato_lang ]['url'];
 <!-- wp:html -->
 <div class="alignwide al-header__row">
 <a class="al-logo" href="<?php echo esc_url( $albato_home ); ?>"><img class="al-logo__img" src="<?php echo esc_url( get_template_directory_uri() . '/assets/img/albato-logo-horizontal.svg?v=' . ALBATO_VERSION ); ?>" width="164" height="48" alt="Albato SoftIT"></a>
+<?php echo albato_pk_menu( $albato_lang ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in function. ?>
 <div class="al-header__end">
 <?php echo albato_lang_switch( $albato_lang, true ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in function. ?>
 <a class="al-btn al-btn--small" href="#kontakt"><?php echo esc_html( $albato_cta[ $albato_lang ] ); ?></a>
