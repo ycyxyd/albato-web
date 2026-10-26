@@ -42,7 +42,7 @@ add_action(
 			$desc = wp_trim_words( wp_strip_all_tags( get_the_excerpt() ), 28, '…' );
 		}
 		$url   = is_front_page() ? home_url( '/' ) : ( is_singular() ? get_permalink() : '' );
-		$image = get_template_directory_uri() . '/assets/img/og-image.png';
+		$image = get_template_directory_uri() . '/assets/img/og-image.png?v=' . ALBATO_VERSION;
 
 		if ( $desc ) {
 			printf( '<meta name="description" content="%s">' . "\n", esc_attr( $desc ) );

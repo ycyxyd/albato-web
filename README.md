@@ -8,6 +8,7 @@ Website von **Albato SoftIT** (Dortmund): WordPress-Block-Theme ohne Page-Builde
 | `.github/workflows/ci.yml` | PHP- und JS-Prüfung, Versionsabgleich, Zip-Build als Artefakt; bei Tags `v*` als Release-Datei |
 | `docs/ki-assistent.md` | KI-Assistent (Website-Chat und Telegram): Einrichtung, Kosten, Sicherheit |
 | `docs/roadmap.md` | Nächste Schritte: Terminbuchung, WhatsApp-Bot, Telefon-Agent, E-Mail-Agent |
+| `fx/orb.js` | Quelle des KI-Kerns (Three.js) im Abschluss der Startseite; `npm run build:fx` erzeugt `albato/assets/js/fx-orb.min.js` |
 | `docs/infrastruktur.md` | Cloudflare-DNS, Plesk-Einstellungen, Deployment über Plesk Git |
 
 ## Deployment

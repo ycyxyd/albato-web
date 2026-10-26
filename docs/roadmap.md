@@ -7,6 +7,7 @@ Stand: 18.10.2026. Reihenfolge nach Nutzen und Kosten. Grundsatz: erst kostenlos
 - Website (Theme 0.3.x), Anfragen an info@albato.de, Cookie-Banner (CookieYes), Schnellkontakt WhatsApp
 - KI-Assistent im Website-Chat und als Telegram-Bot (gratis über Cloudflare Workers AI), siehe `ki-assistent.md`
 - 0.4.0: altes Albato-Logo als SVG zurück, Private KI als Hauptangebot (Startseite, /leistungen/private-ki/), Landingpages /en/ und /zh/ mit Sprachumschalter, llms.txt
+- 0.5.0: Logo in Website-Farben (Zeichen Verlauf Cyan zu Violett), WebGL-Effekte: Halbton-Bänder im Hero, KI-Kern-Kugel (Three.js, wird erst beim Scrollen geladen) im Abschluss der Startseite
 - 0.4.1: Besucher-IP hinter Cloudflare, Schutz vor fremden Theme-Updates; Plesk gehärtet (Header, Cache, Cron, Auto-Updates), Cloudflare-Zone vorbereitet, siehe `infrastruktur.md`
 
 ## Als Nächstes (kostenlos)

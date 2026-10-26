@@ -301,7 +301,7 @@ function albato_pk_hero( $lang = 'de', $context = 'home' ) {
 	$main = 'landing' === $context ? '#kontakt' : '/kontakt/';
 	$more = 'home' === $context ? '/leistungen/private-ki/' : '#ablauf';
 
-	$html  = '<canvas class="al-hero__canvas" aria-hidden="true"></canvas><div class="al-hero__glow" aria-hidden="true"></div>';
+	$html  = '<canvas class="al-hero__canvas" aria-hidden="true"></canvas><canvas class="al-hero__fx" aria-hidden="true"></canvas><div class="al-hero__glow" aria-hidden="true"></div>';
 	$html .= '<div class="alignwide al-pk-hero">';
 	$html .= '<div class="al-pk-hero__main">';
 	if ( 'page' === $context ) {

@@ -51,8 +51,11 @@
 </section>
 <!-- /wp:group -->
 
-<!-- wp:group {"tagName":"section","align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|70","bottom":"var:preset|spacing|70"}}},"layout":{"type":"constrained","contentSize":"920px"}} -->
-<section id="kontakt" class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--70);padding-bottom:var(--wp--preset--spacing--70)">
+<!-- wp:group {"tagName":"section","align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|70","bottom":"var:preset|spacing|70"}}},"className":"al-cta-orb","layout":{"type":"constrained","contentSize":"920px"}} -->
+<section id="kontakt" class="wp-block-group alignfull al-cta-orb" style="padding-top:var(--wp--preset--spacing--70);padding-bottom:var(--wp--preset--spacing--70)">
+<!-- wp:html -->
+<div class="al-orb" data-al-orb aria-hidden="true"></div>
+<!-- /wp:html -->
 <!-- wp:heading {"textAlign":"center","className":"al-reveal","fontSize":"xx-large"} -->
 <h2 class="wp-block-heading has-text-align-center al-reveal has-xx-large-font-size">Welche Aufgabe soll KI in Ihrem Unternehmen übernehmen?</h2>
 <!-- /wp:heading -->

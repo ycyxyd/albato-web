@@ -33,6 +33,11 @@
 		if ( ! canvas || ! canvas.getContext ) {
 			return;
 		}
+		/* The WebGL ribbon (fx.js) replaces the particle network when it runs. */
+		if ( canvas.parentElement && canvas.parentElement.classList.contains( 'al-has-fx' ) ) {
+			canvas.style.display = 'none';
+			return;
+		}
 		var ctx = canvas.getContext( '2d' );
 		var dpr = Math.min( window.devicePixelRatio || 1, 2 );
 		var color = getComputedStyle( root ).getPropertyValue( '--al-accent' ).trim() || '#2EE6F2';

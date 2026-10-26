@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ALBATO_VERSION', '0.4.2' );
+define( 'ALBATO_VERSION', '0.5.0' );
 
 require_once __DIR__ . '/inc/net.php';
 require_once __DIR__ . '/inc/content.php';
@@ -57,7 +57,9 @@ add_action(
 		wp_enqueue_script( 'albato-scrolltrigger', $uri . '/assets/vendor/ScrollTrigger.min.js', array( 'albato-gsap' ), '3.13.0', $args );
 		wp_enqueue_script( 'albato-splittext', $uri . '/assets/vendor/SplitText.min.js', array( 'albato-gsap' ), '3.13.0', $args );
 		wp_enqueue_script( 'albato-lenis', $uri . '/assets/vendor/lenis.min.js', array(), '1.3.4', $args );
-		wp_enqueue_script( 'albato-main', $uri . '/assets/js/main.js', array( 'albato-gsap', 'albato-scrolltrigger', 'albato-splittext', 'albato-lenis' ), ALBATO_VERSION, $args );
+		wp_enqueue_script( 'albato-fx', $uri . '/assets/js/fx.js', array(), ALBATO_VERSION, $args );
+		wp_add_inline_script( 'albato-fx', 'window.albatoFx=' . wp_json_encode( array( 'orb' => $uri . '/assets/js/fx-orb.min.js?ver=' . ALBATO_VERSION ) ) . ';', 'before' );
+		wp_enqueue_script( 'albato-main', $uri . '/assets/js/main.js', array( 'albato-fx', 'albato-gsap', 'albato-scrolltrigger', 'albato-splittext', 'albato-lenis' ), ALBATO_VERSION, $args );
 	}
 );
 
@@ -88,9 +90,9 @@ add_action(
 			return;
 		}
 		$img = get_template_directory_uri() . '/assets/img/';
-		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( $img . 'favicon.svg' ) );
-		printf( '<link rel="icon" href="%s" sizes="32x32" type="image/png">' . "\n", esc_url( $img . 'favicon-32.png' ) );
-		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( $img . 'favicon-180.png' ) );
+		printf( '<link rel="icon" href="%s" type="image/svg+xml">' . "\n", esc_url( $img . 'favicon.svg?v=' . ALBATO_VERSION ) );
+		printf( '<link rel="icon" href="%s" sizes="32x32" type="image/png">' . "\n", esc_url( $img . 'favicon-32.png?v=' . ALBATO_VERSION ) );
+		printf( '<link rel="apple-touch-icon" href="%s">' . "\n", esc_url( $img . 'favicon-180.png?v=' . ALBATO_VERSION ) );
 		echo '<meta name="theme-color" content="#07080D">' . "\n";
 	},
 	2
