@@ -725,10 +725,10 @@ h1, h2, h3 { overflow-wrap: normal; word-break: normal; hyphens: manual; }
 .al-cta-orb { position: relative; overflow: hidden; isolation: isolate; }
 .al-cta-orb > :not(.al-orb) { position: relative; z-index: 1; }
 .al-orb { position: absolute; inset: 0; max-width: none !important; margin: 0 !important; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
-.al-orb.is-ready { opacity: .55; }
-.al-orb::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 46% 40% at 50% 50%, rgba(7, 8, 13, .55), transparent 75%); }
+.al-orb.is-ready { opacity: .78; }
+.al-orb::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse 46% 40% at 50% 50%, rgba(7, 8, 13, .45), transparent 75%); }
 .al-orb__canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-@media (max-width: 760px) { .al-orb.is-ready { opacity: .4; } }
+@media (max-width: 760px) { .al-orb.is-ready { opacity: .5; } }
 /* Text alignment classes from the block editor (core only loads them with some blocks) */
 .has-text-align-center { text-align: center; }
 .has-text-align-left { text-align: left; }

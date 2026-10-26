@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ALBATO_VERSION', '0.5.0' );
+define( 'ALBATO_VERSION', '0.5.1' );
 
 require_once __DIR__ . '/inc/net.php';
 require_once __DIR__ . '/inc/content.php';
