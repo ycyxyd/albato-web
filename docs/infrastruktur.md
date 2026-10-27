@@ -7,7 +7,7 @@ Stand: 27.10.2026.
 | Teil | Anbieter | Hinweis |
 | --- | --- | --- |
 | Domain (Registrar) | wint.global | Nameserver-Wechsel nur dort |
-| DNS | Cloudflare, Free-Plan, Zone seit 27.10.2026 „Pending“ (Nameserver bowen/nena.ns.cloudflare.com) | DENIC noch: ns1/ns2.org-ns.com, siehe unten |
+| DNS | Cloudflare, Free-Plan, Zone aktiv seit 27.10.2026 (Nameserver bowen/nena.ns.cloudflare.com) | vorher: ns1/ns2.org-ns.com |
 | Webserver, Mail, Datenbank | Plesk bei wint.global, IP 62.108.32.124 | nginx vor Apache, PHP 8.3 |
 | Code | GitHub `ycyxyd/albato-web` (privat) | Theme im Ordner `albato/` |
 
@@ -32,14 +32,21 @@ Zonen-Einstellungen: SSL/TLS „Full (strict)“, Always Use HTTPS, mindestens T
 
 - 18.10.2026: Wechsel im Kundenbereich von wint.global gespeichert. Die DENIC hat ihn abgelehnt (Fehler 6045, „DNS-01-IPv4 No SOA record(s) on server found“).
 - Ursache: Die Zone stand in Cloudflare noch auf „Initializing (Finish setup)“, es war kein Plan gewählt. In diesem Status antworten die Cloudflare-Nameserver nicht für albato.de. Die DENIC prüft vor jedem Wechsel, ob die neuen Nameserver antworten (NAST, nast.denic.de).
-- 27.10.2026: Free-Plan gewählt, Einrichtung abgeschlossen, Zone steht auf „Pending“. Danach wint.global bitten, den Wechsel erneut auszulösen.
+- 27.10.2026: Free-Plan gewählt, Einrichtung abgeschlossen, NAST erfolgreich. wint.global hat den Wechsel erneut ausgelöst, DENIC übernommen um 10:58 Uhr. Zone in Cloudflare aktiv.
 - Zonen, die nicht innerhalb von 28 Tagen aktiv werden, löscht Cloudflare automatisch.
-- DNSSEC: Den DS-Eintrag trägt wint.global auf Anfrage ein. Er wird bei jeder Nameserver-Änderung entfernt und muss danach neu eingerichtet werden.
+
+### DNSSEC
+
+- 27.10.2026 in Cloudflare eingeschaltet. NAST mit DNSKEY erfolgreich. Status „Pending“, bis wint.global den Schlüssel bei der DENIC einträgt.
+- KSK: Flags 257, Protokoll 3, Algorithmus 13 (ECDSA P-256 SHA-256), Key Tag 2371.
+- Public Key: `mdsswUyr3DPW132mOi8V9xESWE8jTo0dxCjjnopKl+GqJxpVXckHAeF+KkxLbxILfDLUT0rAK9iUzy1L53eKGQ==`
+- DS: `albato.de. 3600 IN DS 2371 13 2 21C822FF8F3A6AFC7EDD1A108C35935539038F5631564ACBBC78D95CC8ED3790`
+- Den Eintrag bei der DENIC setzt wint.global auf Anfrage. Er wird bei jeder Nameserver-Änderung entfernt und muss danach neu eingerichtet werden. Vor einem späteren Nameserver-Wechsel DNSSEC in Cloudflare erst ausschalten.
 
 ### Nach dem Nameserver-Wechsel
 
-1. Prüfen: Website, staging, Mail senden und empfangen, erp/eshop/intern/dy.
-2. DNSSEC in Cloudflare einschalten und den DS-Eintrag per Ticket an wint.global schicken.
+1. Erledigt 27.10.2026: DNS über Google und Cloudflare geprüft (A, MX, SPF, DMARC), Website 200, staging läuft über den Proxy (Server „cloudflare“, 200). Mail senden und empfangen noch testen.
+2. Erledigt 27.10.2026: DNSSEC eingeschaltet, Schlüssel per Ticket an wint.global (siehe oben).
 3. DKIM in Plesk einschalten (E-Mail > Einstellungen) und den angezeigten TXT-Eintrag `default._domainkey` in Cloudflare anlegen.
 4. Proxy für albato.de und www erst einschalten, wenn staging hinter dem Proxy stabil läuft. Das Theme liest ab 0.4.1 die Besucher-IP aus `CF-Connecting-IP`, aber nur wenn die Anfrage aus einem Cloudflare-Netz kommt (`albato/inc/net.php`).
 5. Risiko beim Proxy: fail2ban auf dem Plesk-Server sieht nur Cloudflare-Adressen. Vorher bei wint.global fragen, ob die Cloudflare-Netze auf der Whitelist stehen oder nginx `real_ip` für Cloudflare gesetzt ist.
